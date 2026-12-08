@@ -1,0 +1,9 @@
+# Build output
+bin/
+obj/
+dist/
+.vs/
+*.user
+
+# Never commit anything taken from a game client
+*.ico

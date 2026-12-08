@@ -1,0 +1,118 @@
+# Calamity Launcher
+
+A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server. It does two things:
+
+- **Updates your installed game to 1.23b** from the official patch files you already have.
+- **Signs you in and starts the game** connected to the server you choose.
+
+**This repository contains the launcher only.** It includes no game files and no patch files, and it downloads none. You need your own legitimately obtained copy of the game and your own copy of the patch files.
+
+## Quick start
+
+You need three things: the game installed from your disc, the patch files, and the address of the server you want to join.
+
+1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder, the one that contains `ffxivgame.exe`.
+2. **Get the launcher:** download `CalamityLauncher.exe` from the Releases page, or build it (see Build below). It is a single file; put it anywhere. If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
+3. **Start the launcher** and set **Game folder** to your installation (**Browse...** and pick `ffxivgame.exe`).
+4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
+5. **Enter the server address** the server's owner gave you. The login page fills itself in.
+6. **Create your account:** click **Create an account on this server**, which opens the server's sign-up page in your browser. Then enter the username and password in the launcher.
+7. Press **Play**.
+
+After the first time, only step 7 is needed: the launcher remembers everything except your password.
+
+## Requirements
+
+- Windows 10 or 11 with .NET Framework 4.7.2 or later (already installed on current Windows).
+- FINAL FANTASY XIV 1.x installed.
+- The official patch files, 52 in total: one boot patch (`D2010.09.18.0000.patch`) and 51 game patches (`D2010.09.19.0000.patch` to `D2012.09.19.0001.patch`), about 6 GB. Keep the file names as they are. They can sit in any folder layout, or inside one zip file.
+- A server to connect to, and an account on it.
+
+## Build
+
+No Visual Studio is needed:
+
+```
+build.bat
+```
+
+This creates `bin\CalamityLauncher.exe` and runs its self-test.
+
+## The main window
+
+- **Server address:** the host name or IP address of the server, for example `127.0.0.1` for a server on your own PC. At most 19 characters; use the IP address if the host name is longer.
+- **Login page:** filled in for you as `http://<server address>/login.php`. Change it only if the server's owner gave you a different address. Clear the box to make it follow the server address again.
+- **Username** and **Password:** your account on that server.
+- **Game folder:** the folder that contains `ffxivgame.exe`. The line below it shows the installed version, and an **Update...** button when the game is not at 1.23b yet.
+- **Play:** signs in, starts the game and closes the launcher.
+
+Settings are saved in `%APPDATA%\CalamityLauncher\settings.xml`. The password is never saved.
+
+## Updating the game
+
+The game records its version in two small text files in the game folder: `boot.ver` and `game.ver`. A fresh installation from the disc is at `2010.07.10.0000`; version 1.23b is `game.ver` = `2012.09.19.0001` with `boot.ver` = `2010.09.18.0000`. The patch that leads to a version carries its name, for example `D2012.09.19.0001.patch`.
+
+The launcher reads the two files, works out which patches are still needed, and applies them in order:
+
+- Before anything is changed it checks that every needed patch file is present.
+- Every block of a patch is checked against its checksum, and every game file it writes is checked against the SHA-1 the patch states for it. A new file is written beside the old one and swapped in only after it passed, so a damaged patch stops the update without leaving a broken file.
+- After each patch the version file is updated. If the update is stopped or fails, press **Update** again and it continues from the last completed patch.
+- A patch only ever writes inside the game folder.
+
+If the game is installed under `C:\Program Files (x86)`, Windows only allows changes there for an administrator: right-click the launcher, choose **Run as administrator**, and update again.
+
+To check a set of patch files without touching any game:
+
+```
+CalamityLauncher.exe --checkpatches "C:\path	o\patches-or-zip" result.txt
+```
+
+This reads all 52 patches and verifies everything in them. The result is written to `result.txt`.
+
+### Limit the game to N CPU cores
+
+The 1.23b client closes itself right after you press the login button when it is allowed to use 16 or more logical CPU cores. With this box ticked, the launcher restricts the game to the number of cores you choose (1 to 15) before the game begins to run, which avoids the crash. It is ticked automatically on PCs with 16 or more logical cores. The game does not benefit from more than a few cores, so the default of 8 costs nothing.
+
+## What the launcher does when you press Play
+
+1. It sends your username and password to the server's login page (an HTTP form post) and reads the session id from the answer. Both kinds of Meteor login page are understood: `login.php` (answers with `ffxiv://login_success?sessionId=...`) and `login/index.php` (answers with an `<x-sqexauth>` tag).
+2. It starts `ffxivgame.exe` from your game folder in a suspended state, with the launch argument the client expects (session id, language and region, encrypted with Blowfish).
+3. While the game is suspended it sets two values **in the memory of the running game**: the lobby server address (the client only knows `lobby01.ffxiv.com`) and the clock value used for the lobby handshake. It first checks that both places contain what the 1.23b client has there, and refuses any other file.
+4. It applies the CPU core limit, if ticked, and lets the game run.
+
+Starting the game changes nothing on disk. Game files are only ever changed by the update, and only with the official patch files.
+
+## Security notes
+
+- Your password is sent to the login page you entered. With an `http://` address it travels unencrypted; that is fine for a server on your own PC or home network, but use a password you use nowhere else. A server reachable over the internet should offer `https://`.
+- The password is never written to disk.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "Could not reach the login page" | The server's web server is not running, the address is wrong, or a firewall blocks it. Open the login page address in a browser to check. |
+| "Incorrect username." / "Incorrect password." | These come from the server. Create the account first if you have none. |
+| "The page answered, but it did not return a session id" | The address is not the server's login page. |
+| "This ffxivgame.exe is not the 1.23b client" | The game folder holds another version. Nothing was changed. Update the game first. |
+| "Patch files are missing from the patch location" | The folder or zip does not hold all the patches that are still needed. The message names them. |
+| "... does not match its checksum" during an update | That patch file is damaged. Get it again, then press **Update**; the update continues where it stopped. |
+| "Windows does not allow changes in the game folder" | Run the launcher as administrator for the update. |
+| "Windows wants administrator rights" | Right-click the launcher and choose **Run as administrator**. |
+| The game starts, then says the lobby cannot be reached | The server's Lobby Server is not running or port 54994 is blocked. |
+| The game closes right after the login button | Tick the CPU core limit (see above). |
+| You reach character select, pick a character, and nothing more happens | The server's `servers` table points at an address your PC cannot reach (see the server's setup guide). |
+
+To test a game folder without starting the game:
+
+```
+CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
+```
+
+This prepares the client exactly as for a real start, confirms the values arrived, and ends the process before it runs. The result is written to `result.txt`.
+
+## License
+
+MIT. See `LICENSE`.
+
+FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. This project is not affiliated with or endorsed by Square Enix.

@@ -1,0 +1,272 @@
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace CalamityLauncher
+{
+    internal sealed class LaunchException : Exception
+    {
+        public LaunchException(string message) : base(message) { }
+    }
+
+    /// <summary>
+    /// Starts the user's own installed 1.23b ffxivgame.exe against a private lobby server.
+    ///
+    /// The game file on disk is never changed. The process is created suspended, two values are
+    /// set in its memory, the optional CPU limit is applied, and only then is it allowed to run:
+    ///   1. the lobby host name the client connects to (a 20-byte string, "lobby01.ffxiv.com");
+    ///   2. the clock value used for the lobby handshake, which is fixed so that it agrees with
+    ///      the SERVER_UTC value in the launch argument.
+    /// Both places are checked first, so a different game version is refused instead of damaged.
+    /// </summary>
+    internal static class GameLauncher
+    {
+        public const string GameExeName = "ffxivgame.exe";
+        public const int MaxLobbyHostLength = 19;        // 20 bytes including the terminator
+        public const int CoreLimitThreshold = 16;        // the client fails with 16 or more usable cores
+
+        // Addresses inside the 1.23b ffxivgame.exe (image base 0x400000, not relocatable).
+        private const uint ImageBase = 0x00400000;
+        private const uint LobbyHostRva = 0x00B90110;
+        private const int LobbyHostSize = 0x14;
+        private const string OriginalLobbyHost = "lobby01.ffxiv.com";
+        private const uint HandshakeTimeRva = 0x009A15E3;   // a 5-byte "call time" instruction
+        private const uint FixedTime = 0x50E0E812;          // replaced by "mov eax, FixedTime"
+        private const uint ServerUtc = 1356916742;
+
+        public static string FindGameExe(string gameFolder)
+        {
+            if (string.IsNullOrWhiteSpace(gameFolder)) return null;
+            try
+            {
+                string path = Path.Combine(gameFolder.Trim().Trim('"'), GameExeName);
+                return File.Exists(path) ? path : null;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>Builds the "sqex0002..." launch argument for a session id.</summary>
+        public static string BuildArgument(string sessionId, uint tickCount)
+        {
+            string plain = string.Format(" T ={0} /LANG =en-us /REGION =2 /SERVER_UTC ={1} /SESSION_ID ={2}", tickCount, ServerUtc, sessionId);
+            byte[] data = new byte[Encoding.ASCII.GetByteCount(plain) + 1];      // with terminator
+            Encoding.ASCII.GetBytes(plain, 0, plain.Length, data, 0);
+
+            string key = (tickCount & 0xFFFF0000u).ToString("x8");
+            new Blowfish(Encoding.ASCII.GetBytes(key)).EncipherLittleEndian(data);
+
+            string encoded = Convert.ToBase64String(data).Replace('+', '-').Replace('/', '_');
+            return "sqex0002" + encoded + "!////";
+        }
+
+        /// <summary>
+        /// Starts the game. coreLimit is the number of logical CPUs the game may use
+        /// (0 = no limit). Returns the process id.
+        /// </summary>
+        public static int Launch(string gameFolder, string lobbyHost, string sessionId, int coreLimit)
+        {
+            return Launch(gameFolder, lobbyHost, sessionId, coreLimit, false);
+        }
+
+        /// <summary>
+        /// With checkOnly, everything is done except letting the game run: the process is created
+        /// suspended, prepared, read back to confirm the values arrived, and then ended.
+        /// </summary>
+        public static int Launch(string gameFolder, string lobbyHost, string sessionId, int coreLimit, bool checkOnly)
+        {
+            string exe = FindGameExe(gameFolder);
+            if (exe == null) throw new LaunchException(GameExeName + " was not found in the game folder.");
+            string workingDirectory = Path.GetDirectoryName(exe);
+
+            if (string.IsNullOrEmpty(lobbyHost) || lobbyHost.Length > MaxLobbyHostLength)
+                throw new LaunchException("The server address must be 1 to " + MaxLobbyHostLength + " characters long. Use an IP address if the host name is longer.");
+            foreach (char c in lobbyHost)
+            {
+                if (c <= ' ' || c > '~') throw new LaunchException("The server address contains a character that is not allowed.");
+            }
+            if (sessionId == null || sessionId.Length != 56) throw new LaunchException("The session id is not valid.");
+
+            string commandLine = exe + " " + BuildArgument(sessionId, unchecked((uint)Environment.TickCount));
+
+            STARTUPINFO startup = new STARTUPINFO();
+            startup.cb = Marshal.SizeOf(typeof(STARTUPINFO));
+            PROCESS_INFORMATION process;
+            if (!CreateProcess(exe, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero, false, CREATE_SUSPENDED, IntPtr.Zero, workingDirectory, ref startup, out process))
+            {
+                int error = Marshal.GetLastWin32Error();
+                if (error == ERROR_ELEVATION_REQUIRED)
+                    throw new LaunchException("Windows wants administrator rights to start the game. Start the launcher with \"Run as administrator\".");
+                throw new LaunchException("Could not start the game: " + new Win32Exception(error).Message);
+            }
+
+            try
+            {
+                // The affinity is set while the process is still suspended, so it is already in
+                // place when the game counts its cores.
+                if (coreLimit > 0)
+                {
+                    UIntPtr processMask, systemMask;
+                    if (!GetProcessAffinityMask(process.hProcess, out processMask, out systemMask))
+                        throw new LaunchException("Could not read the CPU affinity: " + LastError());
+                    ulong mask = LowestBits(processMask.ToUInt64(), coreLimit);
+                    if (mask != 0 && !SetProcessAffinityMask(process.hProcess, new UIntPtr(mask)))
+                        throw new LaunchException("Could not limit the CPU cores: " + LastError());
+                }
+
+                // Check that this really is the 1.23b client before touching anything.
+                byte[] host = Read(process.hProcess, ImageBase + LobbyHostRva, LobbyHostSize);
+                byte[] expectedHost = Encoding.ASCII.GetBytes(OriginalLobbyHost + "\0");
+                byte[] call = Read(process.hProcess, ImageBase + HandshakeTimeRva, 5);
+                bool hostOk = true;
+                for (int i = 0; i < expectedHost.Length; i++) hostOk &= host[i] == expectedHost[i];
+                if (!hostOk || call[0] != 0xE8)
+                    throw new LaunchException("This " + GameExeName + " is not the 1.23b client this launcher supports (the expected data was not found). Nothing was changed.");
+
+                byte[] newHost = new byte[LobbyHostSize];
+                Encoding.ASCII.GetBytes(lobbyHost, 0, lobbyHost.Length, newHost, 0);
+                Write(process.hProcess, ImageBase + LobbyHostRva, newHost);
+
+                byte[] movEax = new byte[5];
+                movEax[0] = 0xB8;
+                Buffer.BlockCopy(BitConverter.GetBytes(FixedTime), 0, movEax, 1, 4);
+                Write(process.hProcess, ImageBase + HandshakeTimeRva, movEax);
+                FlushInstructionCache(process.hProcess, new IntPtr(ImageBase + HandshakeTimeRva), new UIntPtr(5));
+
+                if (checkOnly)
+                {
+                    byte[] hostNow = Read(process.hProcess, ImageBase + LobbyHostRva, LobbyHostSize);
+                    byte[] codeNow = Read(process.hProcess, ImageBase + HandshakeTimeRva, 5);
+                    bool same = true;
+                    for (int i = 0; i < newHost.Length; i++) same &= hostNow[i] == newHost[i];
+                    for (int i = 0; i < movEax.Length; i++) same &= codeNow[i] == movEax[i];
+                    UIntPtr nowMask, sysMask;
+                    GetProcessAffinityMask(process.hProcess, out nowMask, out sysMask);
+                    if (coreLimit > 0) same &= CountBits(nowMask.ToUInt64()) <= coreLimit;
+                    TerminateProcess(process.hProcess, 0);
+                    if (!same) throw new LaunchException("The values did not arrive in the game's memory.");
+                }
+                else if (ResumeThread(process.hThread) == 0xFFFFFFFF)
+                    throw new LaunchException("Could not resume the game: " + LastError());
+            }
+            catch
+            {
+                TerminateProcess(process.hProcess, 1);
+                throw;
+            }
+            finally
+            {
+                CloseHandle(process.hThread);
+                CloseHandle(process.hProcess);
+            }
+            return process.dwProcessId;
+        }
+
+        /// <summary>Keeps the lowest "count" set bits of a mask.</summary>
+        internal static ulong LowestBits(ulong mask, int count)
+        {
+            ulong result = 0;
+            for (int bit = 0; bit < 64 && count > 0; bit++)
+            {
+                ulong b = 1UL << bit;
+                if ((mask & b) != 0)
+                {
+                    result |= b;
+                    count--;
+                }
+            }
+            return result;
+        }
+
+        private static int CountBits(ulong mask)
+        {
+            int count = 0;
+            for (; mask != 0; mask &= mask - 1) count++;
+            return count;
+        }
+
+        private static string LastError()
+        {
+            return new Win32Exception(Marshal.GetLastWin32Error()).Message;
+        }
+
+        private static byte[] Read(IntPtr process, uint address, int size)
+        {
+            byte[] buffer = new byte[size];
+            UIntPtr read;
+            if (!ReadProcessMemory(process, new IntPtr(address), buffer, new UIntPtr((uint)size), out read) || read.ToUInt32() != size)
+                throw new LaunchException("Could not read the game's memory: " + LastError());
+            return buffer;
+        }
+
+        private static void Write(IntPtr process, uint address, byte[] data)
+        {
+            IntPtr target = new IntPtr(address);
+            UIntPtr size = new UIntPtr((uint)data.Length);
+            uint oldProtect;
+            if (!VirtualProtectEx(process, target, size, PAGE_EXECUTE_READWRITE, out oldProtect))
+                throw new LaunchException("Could not unlock the game's memory: " + LastError());
+            UIntPtr written;
+            if (!WriteProcessMemory(process, target, data, size, out written) || written.ToUInt32() != data.Length)
+                throw new LaunchException("Could not write the game's memory: " + LastError());
+            uint ignored;
+            VirtualProtectEx(process, target, size, oldProtect, out ignored);
+        }
+
+        private const uint CREATE_SUSPENDED = 0x00000004;
+        private const uint PAGE_EXECUTE_READWRITE = 0x40;
+        private const int ERROR_ELEVATION_REQUIRED = 740;
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct STARTUPINFO
+        {
+            public int cb;
+            public string lpReserved, lpDesktop, lpTitle;
+            public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+            public short wShowWindow, cbReserved2;
+            public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PROCESS_INFORMATION
+        {
+            public IntPtr hProcess, hThread;
+            public int dwProcessId, dwThreadId;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool CreateProcess(string applicationName, StringBuilder commandLine, IntPtr processAttributes, IntPtr threadAttributes,
+            bool inheritHandles, uint creationFlags, IntPtr environment, string currentDirectory, ref STARTUPINFO startupInfo, out PROCESS_INFORMATION processInformation);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool ReadProcessMemory(IntPtr process, IntPtr baseAddress, [Out] byte[] buffer, UIntPtr size, out UIntPtr read);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool WriteProcessMemory(IntPtr process, IntPtr baseAddress, byte[] buffer, UIntPtr size, out UIntPtr written);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualProtectEx(IntPtr process, IntPtr address, UIntPtr size, uint newProtect, out uint oldProtect);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool FlushInstructionCache(IntPtr process, IntPtr baseAddress, UIntPtr size);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetProcessAffinityMask(IntPtr process, out UIntPtr processMask, out UIntPtr systemMask);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetProcessAffinityMask(IntPtr process, UIntPtr mask);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern uint ResumeThread(IntPtr thread);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool TerminateProcess(IntPtr process, uint exitCode);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool CloseHandle(IntPtr handle);
+    }
+}
