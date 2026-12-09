@@ -72,7 +72,7 @@ namespace CalamityLauncher
 
         public static bool IsUpToDate(string gameFolder)
         {
-            return ReadVersion(gameFolder, "game.ver") == LatestGameVersion;
+            return ReadVersion(gameFolder, "game.ver") == LatestGameVersion && GameLauncher.FindGameExe(gameFolder) != null;
         }
 
         /// <summary>

@@ -11,9 +11,9 @@ A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers tha
 
 You need three things: the game installed from your disc, the patch files, and the address of the server you want to join.
 
-1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder, the one that contains `ffxivgame.exe`.
+1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder. A fresh installation only contains `ffxivboot.exe`, `ffxivconfig.exe` and `ffxivupdater.exe`; that is normal. `ffxivgame.exe` is added by the first patch.
 2. **Get the launcher:** download `CalamityLauncher.exe` from the Releases page, or build it (see Build below). It is a single file; put it anywhere. If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
-3. **Start the launcher** and set **Game folder** to your installation (**Browse...** and pick `ffxivgame.exe`).
+3. **Start the launcher** and set **Game folder** to your installation (**Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe`).
 4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
 5. **Enter the server address** the server's owner gave you. The login page fills itself in.
 6. **Create your account:** click **Create an account on this server**, which opens the server's sign-up page in your browser. Then enter the username and password in the launcher.
@@ -43,7 +43,7 @@ This creates `bin\CalamityLauncher.exe` and runs its self-test.
 - **Server address:** the host name or IP address of the server, for example `127.0.0.1` for a server on your own PC. At most 19 characters; use the IP address if the host name is longer.
 - **Login page:** filled in for you as `http://<server address>/login.php`. Change it only if the server's owner gave you a different address. Clear the box to make it follow the server address again.
 - **Username** and **Password:** your account on that server.
-- **Game folder:** the folder that contains `ffxivgame.exe`. The line below it shows the installed version, and an **Update...** button when the game is not at 1.23b yet.
+- **Game folder:** the folder the game is installed in. The line below it shows the installed version, and an **Update...** button when the game is not at 1.23b yet.
 - **Play:** signs in, starts the game and closes the launcher.
 
 Settings are saved in `%APPDATA%\CalamityLauncher\settings.xml`. The password is never saved.

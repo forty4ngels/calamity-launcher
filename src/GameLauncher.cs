@@ -24,6 +24,7 @@ namespace CalamityLauncher
     internal static class GameLauncher
     {
         public const string GameExeName = "ffxivgame.exe";
+        public const string BootExeName = "ffxivboot.exe";
         public const int MaxLobbyHostLength = 19;        // 20 bytes including the terminator
         public const int CoreLimitThreshold = 16;        // the client fails with 16 or more usable cores
 
@@ -47,6 +48,24 @@ namespace CalamityLauncher
             catch (ArgumentException)
             {
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// True for a folder that holds the game, whether patched or not. A fresh installation
+        /// from the disc has no ffxivgame.exe yet (the first game patch adds it), only the boot
+        /// programs.
+        /// </summary>
+        public static bool IsGameFolder(string gameFolder)
+        {
+            if (FindGameExe(gameFolder) != null) return true;
+            try
+            {
+                return !string.IsNullOrWhiteSpace(gameFolder) && File.Exists(Path.Combine(gameFolder.Trim().Trim('"'), BootExeName));
+            }
+            catch (ArgumentException)
+            {
+                return false;
             }
         }
 
