@@ -195,7 +195,7 @@ namespace CalamityLauncher
             };
             foreach (string candidate in candidates)
             {
-                if (GameLauncher.FindGameExe(candidate) != null) return candidate;
+                if (GameLauncher.IsGameFolder(candidate)) return candidate;
             }
             return "";
         }
@@ -204,8 +204,8 @@ namespace CalamityLauncher
         {
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
-                dialog.Title = "Select ffxivgame.exe in your FINAL FANTASY XIV 1.23b folder";
-                dialog.Filter = "ffxivgame.exe|" + GameLauncher.GameExeName;
+                dialog.Title = "Select ffxivgame.exe or ffxivboot.exe in your FINAL FANTASY XIV folder";
+                dialog.Filter = "FINAL FANTASY XIV|" + GameLauncher.GameExeName + ";" + GameLauncher.BootExeName;
                 if (Directory.Exists(folderBox.Text)) dialog.InitialDirectory = folderBox.Text;
                 if (dialog.ShowDialog(this) == DialogResult.OK) folderBox.Text = Path.GetDirectoryName(dialog.FileName);
             }
@@ -215,10 +215,10 @@ namespace CalamityLauncher
         private void ShowGameVersion()
         {
             string folder = folderBox.Text.Trim();
-            if (GameLauncher.FindGameExe(folder) == null)
+            if (!GameLauncher.IsGameFolder(folder))
             {
                 versionLabel.ForeColor = SystemColors.GrayText;
-                versionLabel.Text = folder.Length == 0 ? "" : GameLauncher.GameExeName + " is not in this folder.";
+                versionLabel.Text = folder.Length == 0 ? "" : "The game is not in this folder.";
                 updateButton.Visible = false;
                 return;
             }
@@ -232,7 +232,8 @@ namespace CalamityLauncher
             else
             {
                 versionLabel.ForeColor = Color.Firebrick;
-                versionLabel.Text = "Version " + (version ?? "not recorded") + ": needs updating to 1.23b";
+                versionLabel.Text = "Version " + (version ?? "not recorded") + ": needs updating to 1.23b"
+                    + (GameLauncher.FindGameExe(folder) == null ? " (fresh installation)" : "");
                 updateButton.Visible = true;
             }
         }
@@ -240,7 +241,7 @@ namespace CalamityLauncher
         private void OpenUpdate()
         {
             string folder = folderBox.Text.Trim();
-            if (GameLauncher.FindGameExe(folder) == null) return;
+            if (!GameLauncher.IsGameFolder(folder)) return;
             using (UpdateForm form = new UpdateForm(folder, settings))
             {
                 form.ShowDialog(this);
@@ -288,9 +289,9 @@ namespace CalamityLauncher
             if (request.Server.Length == 0) { ShowStatus("Enter the server address.", true); serverBox.Focus(); return; }
             if (request.Username.Length == 0) { ShowStatus("Enter your username.", true); userBox.Focus(); return; }
             if (request.Password.Length == 0) { ShowStatus("Enter your password.", true); passwordBox.Focus(); return; }
-            if (GameLauncher.FindGameExe(request.GameFolder) == null)
+            if (!GameLauncher.IsGameFolder(request.GameFolder))
             {
-                ShowStatus("Choose the folder that contains " + GameLauncher.GameExeName + ".", true);
+                ShowStatus("Choose the folder the game is installed in.", true);
                 browseButton.Focus();
                 return;
             }
