@@ -111,6 +111,19 @@ CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
 
 This prepares the client exactly as for a real start, confirms the values arrived, and ends the process before it runs. The result is written to `result.txt`.
 
+## Changes
+
+- **1.0.1 (9 December 2026):** a fresh installation from the disc is accepted as the game folder. It has no `ffxivgame.exe` until the first patch adds it, so before this the **Update...** button never appeared for a new install. A folder with `ffxivboot.exe` is now accepted, and **Browse...** lets you pick either exe. Not yet confirmed on a real fresh installation.
+- **1.0 (8 December 2026):** first release: sign in, update the client to 1.23b from the official patch files, start the game against the chosen server, optional CPU core limit.
+
+## Known issues
+
+- **No patch download.** The launcher only applies patch files you already have; it does not download them, and the original online patcher is not set up by the server guide.
+- **Server address is limited to 19 characters.** The client has room for no more. Use the IP address if the host name is longer.
+- **Plain HTTP login.** The bundled Meteor login pages are HTTP unless the server owner puts them behind HTTPS (see Security notes).
+- **Only the 1.23b `ffxivgame.exe` is accepted for Play.** Any other build is refused before anything is changed; update the game first.
+- **A CPU core limit applied from outside the launcher** (Task Manager or another tool, after the game has started) can still crash now and then, because the client counts the cores early. Use the launcher's box.
+
 ## License
 
 MIT. See `LICENSE`.
