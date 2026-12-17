@@ -36,17 +36,23 @@ No Visual Studio is needed:
 build.bat
 ```
 
-This creates `bin\CalamityLauncher.exe` and runs its self-test.
+This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon (`obj\calamity.ico`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code, so the repository holds no image files.
 
 ## The main window
 
 - **Server address:** the host name or IP address of the server, for example `127.0.0.1` for a server on your own PC. At most 19 characters; use the IP address if the host name is longer.
-- **Login page:** filled in for you as `http://<server address>/login.php`. Change it only if the server's owner gave you a different address. Clear the box to make it follow the server address again.
 - **Username** and **Password:** your account on that server.
-- **Game folder:** the folder the game is installed in. The line below it shows the installed version, and an **Update...** button when the game is not at 1.23b yet.
+- **Game folder:** the folder the game is installed in. The line below it shows the installed version (green when it is 1.23b and ready), and an **Update...** button when the game is not at 1.23b yet.
+- **Advanced settings:** a link that opens two settings most people never change. The link itself shows what they are set to.
+  - **Login page:** filled in for you as `http://<server address>/login.php`. Change it only if the server's owner gave you a different address. Clear the box to make it follow the server address again. If you set a login page of your own, the advanced settings start opened.
+  - **Limit the game to N CPU cores:** see below.
 - **Play:** signs in, starts the game and closes the launcher.
 
 Settings are saved in `%APPDATA%\CalamityLauncher\settings.xml`. The password is never saved.
+
+### Your own banner image
+
+The banner at the top of the window (night sky, red moon, "Calamity Launcher" and a 1.0 badge) is original artwork drawn by the launcher. To show an image of your own instead, put a file named `banner.png` next to `CalamityLauncher.exe` or in `%APPDATA%\CalamityLauncher`. It is fitted inside the banner over the night sky, keeping its proportions; a PNG with a transparent background looks best (about 520 x 140 pixels or larger). Remove the file to get the standard banner back. The launcher never ships or downloads such an image.
 
 ## Updating the game
 
@@ -71,7 +77,7 @@ This reads all 52 patches and verifies everything in them. The result is written
 
 ### Limit the game to N CPU cores
 
-The 1.23b client closes itself right after you press the login button when it is allowed to use 16 or more logical CPU cores. With this box ticked, the launcher restricts the game to the number of cores you choose (1 to 15) before the game begins to run, which avoids the crash. It is ticked automatically on PCs with 16 or more logical cores. The game does not benefit from more than a few cores, so the default of 8 costs nothing.
+This box is under **Advanced settings**. The 1.23b client closes itself right after you press the login button when it is allowed to use 16 or more logical CPU cores. With this box ticked, the launcher restricts the game to the number of cores you choose (1 to 15) before the game begins to run, which avoids the crash. It is ticked automatically on PCs with 16 or more logical cores. The game does not benefit from more than a few cores, so the default of 8 costs nothing.
 
 ## What the launcher does when you press Play
 
@@ -113,11 +119,20 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
+- **1.1.0 (17 December 2026, branch `visual-rework`):** new look; nothing about signing in, updating or starting the game changed.
+  - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.
+  - A banner across the top: night sky, red moon and falling star, the "Calamity Launcher" wordmark and a 1.0 badge, all drawn in code (no game artwork). An optional `banner.png` replaces the wordmark with an image of your own (see Your own banner image).
+  - An application icon (red moon on a dark square with a gold rim), drawn by the launcher at build time.
+  - Gold **Play** and **Update** buttons, text boxes with a gold border while you type in them, and a gold progress bar in the update window.
+  - The game version line is green when the game is ready and red when it needs updating.
+  - The login page and CPU core limit moved under **Advanced settings**; the link shows their current values.
+  - Tested: build and self-test pass; both windows checked in screenshots, including advanced settings opened, a game that needs updating, the update window with progress shown, and a custom `banner.png`. Not yet tested: a real sign-in and game start with the new window, and an update run from the new update window (the code behind both is unchanged).
 - **1.0.1 (9 December 2026):** a fresh installation from the disc is accepted as the game folder. It has no `ffxivgame.exe` until the first patch adds it, so before this the **Update...** button never appeared for a new install. A folder with `ffxivboot.exe` is now accepted, and **Browse...** lets you pick either exe. Not yet confirmed on a real fresh installation.
 - **1.0 (8 December 2026):** first release: sign in, update the client to 1.23b from the official patch files, start the game against the chosen server, optional CPU core limit.
 
 ## Known issues
 
+- **Some parts stay in the light Windows style:** the arrows of the CPU core box, message boxes, and the file and folder pickers. On Windows 10 before version 2004 the title bar stays light too.
 - **No patch download.** The launcher only applies patch files you already have; it does not download them, and the original online patcher is not set up by the server guide.
 - **Server address is limited to 19 characters.** The client has room for no more. Use the IP address if the host name is longer.
 - **Plain HTTP login.** The bundled Meteor login pages are HTTP unless the server owner puts them behind HTTPS (see Security notes).

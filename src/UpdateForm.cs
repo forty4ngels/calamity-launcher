@@ -17,7 +17,7 @@ namespace CalamityLauncher
         private readonly TextBox sourceBox = new TextBox();
         private readonly Button folderButton = new Button();
         private readonly Button zipButton = new Button();
-        private readonly ProgressBar progressBar = new ProgressBar();
+        private readonly ThemedProgressBar progressBar = new ThemedProgressBar();
         private readonly Label statusLabel = new Label();
         private readonly Button startButton = new Button();
         private readonly Button closeButton = new Button();
@@ -38,12 +38,13 @@ namespace CalamityLauncher
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Font;
+            Theme.ApplyToForm(this);
 
             TableLayoutPanel table = new TableLayoutPanel();
             table.ColumnCount = 3;
             table.AutoSize = true;
             table.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            table.Padding = new Padding(12);
+            table.Padding = new Padding(18, 16, 18, 12);
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 360));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -55,6 +56,7 @@ namespace CalamityLauncher
             intro.AutoSize = true;
             intro.MaximumSize = new Size(560, 0);
             intro.Margin = new Padding(3, 0, 3, 10);
+            intro.ForeColor = Theme.Caption;
             table.Controls.Add(intro, 0, 0);
             table.SetColumnSpan(intro, 3);
 
@@ -67,24 +69,30 @@ namespace CalamityLauncher
             Label sourceCaption = new Label();
             sourceCaption.Text = "Patch files (folder or zip)";
             sourceCaption.AutoSize = true;
+            sourceCaption.ForeColor = Theme.Caption;
             table.Controls.Add(sourceCaption, 0, 2);
             table.SetColumnSpan(sourceCaption, 3);
 
-            sourceBox.Dock = DockStyle.Fill;
             sourceBox.Text = settings.PatchLocation;
-            table.Controls.Add(sourceBox, 0, 3);
+            Field sourceField = new Field(sourceBox);
+            sourceField.Dock = DockStyle.Fill;
+            sourceField.Margin = new Padding(3, 4, 3, 4);
+            table.Controls.Add(sourceField, 0, 3);
             folderButton.Text = "Folder...";
             folderButton.AutoSize = true;
+            Theme.StyleButton(folderButton);
             folderButton.Click += delegate { BrowseFolder(); };
             table.Controls.Add(folderButton, 1, 3);
             zipButton.Text = "Zip file...";
             zipButton.AutoSize = true;
+            Theme.StyleButton(zipButton);
             zipButton.Click += delegate { BrowseZip(); };
             table.Controls.Add(zipButton, 2, 3);
 
             progressBar.Dock = DockStyle.Fill;
             progressBar.Maximum = 1000;
-            progressBar.Margin = new Padding(3, 14, 3, 3);
+            progressBar.Height = 12;
+            progressBar.Margin = new Padding(3, 14, 3, 6);
             table.Controls.Add(progressBar, 0, 4);
             table.SetColumnSpan(progressBar, 3);
 
@@ -100,11 +108,13 @@ namespace CalamityLauncher
             buttons.Dock = DockStyle.Fill;
             closeButton.Text = "Close";
             closeButton.AutoSize = true;
-            closeButton.MinimumSize = new Size(90, 28);
+            closeButton.MinimumSize = new Size(90, 32);
+            Theme.StyleButton(closeButton);
             closeButton.Click += delegate { CloseOrCancel(); };
             startButton.Text = "Update";
             startButton.AutoSize = true;
-            startButton.MinimumSize = new Size(90, 28);
+            startButton.MinimumSize = new Size(110, 32);
+            Theme.StylePrimaryButton(startButton);
             startButton.Click += delegate { Start(); };
             buttons.Controls.Add(closeButton);
             buttons.Controls.Add(startButton);
@@ -182,7 +192,7 @@ namespace CalamityLauncher
 
         private void SetStatus(string text, bool isError)
         {
-            statusLabel.ForeColor = isError ? Color.Firebrick : SystemColors.ControlText;
+            statusLabel.ForeColor = isError ? Theme.Bad : Theme.Text;
             statusLabel.Text = text;
         }
 
@@ -253,7 +263,7 @@ namespace CalamityLauncher
 
         private void UpdateProgress(object sender, ProgressChangedEventArgs e)
         {
-            progressBar.Value = Math.Max(0, Math.Min(1000, e.ProgressPercentage));
+            progressBar.Value = e.ProgressPercentage;
             string text = (string)e.UserState;
             if (!string.IsNullOrEmpty(text) && !worker.CancellationPending) SetStatus(text, false);
         }

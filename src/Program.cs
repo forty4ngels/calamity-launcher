@@ -7,8 +7,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Calamity Launcher")]
 [assembly: AssemblyDescription("Launcher for FINAL FANTASY XIV 1.23b private servers")]
 [assembly: AssemblyProduct("Calamity Launcher")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace CalamityLauncher
 {
@@ -20,6 +20,13 @@ namespace CalamityLauncher
             if (args.Length >= 1 && args[0] == "--selftest")
             {
                 return SelfTest(args.Length >= 2 ? args[1] : null);
+            }
+
+            if (args.Length >= 2 && args[0] == "--makeicon")
+            {
+                // Used by build.bat: the icon is drawn by the launcher itself, so no image file is kept in the repository.
+                Art.WriteIcon(args[1]);
+                return 0;
             }
 
             if (args.Length >= 2 && args[0] == "--checkgame")
