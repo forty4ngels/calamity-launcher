@@ -37,6 +37,14 @@ namespace CalamityLauncher
         /// <summary>Sky, stars, moon and falling star, filling the rectangle.</summary>
         public static void DrawSky(Graphics g, Rectangle area, bool withMeteor)
         {
+            float bannerScale = area.Height / 150f;
+            DrawSky(g, area, new PointF(area.Right - 92 * bannerScale, area.Top + 66 * bannerScale), 40 * bannerScale, withMeteor);
+        }
+
+        /// <summary>Sky, stars, moon (at the given place and size) and falling star, filling the rectangle.</summary>
+        public static void DrawSky(Graphics g, Rectangle area, PointF centre, float radius, bool withMeteor)
+        {
+            float scale = radius / 40f;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (LinearGradientBrush sky = new LinearGradientBrush(area, Color.FromArgb(10, 13, 24), Color.FromArgb(24, 30, 50), LinearGradientMode.Vertical))
             {
@@ -45,11 +53,12 @@ namespace CalamityLauncher
 
             // The same stars every time.
             Random random = new Random(1010);
-            for (int i = 0; i < 90; i++)
+            int count = Math.Max(60, (int)(area.Width * (long)area.Height / (870 * scale * scale)));
+            for (int i = 0; i < count; i++)
             {
                 float x = area.Left + (float)random.NextDouble() * area.Width;
                 float y = area.Top + (float)random.NextDouble() * area.Height;
-                float size = 0.6f + (float)random.NextDouble() * (i % 9 == 0 ? 1.8f : 0.9f);
+                float size = (0.6f + (float)random.NextDouble() * (i % 9 == 0 ? 1.8f : 0.9f)) * scale;
                 int alpha = 70 + random.Next(170);
                 using (SolidBrush star = new SolidBrush(Color.FromArgb(alpha, 230, 226, 214)))
                 {
@@ -57,9 +66,6 @@ namespace CalamityLauncher
                 }
             }
 
-            float scale = area.Height / 150f;
-            float radius = 40 * scale;
-            PointF centre = new PointF(area.Right - 92 * scale, area.Top + 66 * scale);
             DrawMoon(g, centre, radius);
 
             if (withMeteor)
@@ -251,7 +257,84 @@ namespace CalamityLauncher
             return path;
         }
 
-        /// <summary>Writes the application icon as a .ico file (PNG images at 16 to 256 pixels). Used by build.bat.</summary>
+        /// <summary>
+        /// Writes everything the build needs into a folder: calamity.ico, and the installer's wizard
+        /// images (wizard-NNN.bmp for the side panel, wizard-small-NNN.bmp for the header) at 100%
+        /// and 200% size. Used by build.bat, so no image file is kept in the repository.
+        /// </summary>
+        public static void WriteBuildArt(string folder)
+        {
+            Directory.CreateDirectory(folder);
+            WriteIcon(Path.Combine(folder, "calamity.ico"));
+            foreach (int percent in new[] { 100, 200 })
+            {
+                float k = percent / 100f;
+                using (Bitmap side = DrawWizardSide((int)(164 * k), (int)(314 * k)))
+                    side.Save(Path.Combine(folder, "wizard-" + percent + ".bmp"), ImageFormat.Bmp);
+                using (Bitmap small = DrawWizardSmall((int)(55 * k)))
+                    small.Save(Path.Combine(folder, "wizard-small-" + percent + ".bmp"), ImageFormat.Bmp);
+            }
+        }
+
+        /// <summary>The tall picture on the installer's first and last pages: sky, moon and the wordmark.</summary>
+        public static Bitmap DrawWizardSide(int width, int height)
+        {
+            Bitmap bitmap = new Bitmap(width, height, PixelFormat.Format24bppRgb);
+            float k = width / 164f;
+            using (Graphics g = Graphics.FromImage(bitmap))
+            {
+                Rectangle area = new Rectangle(0, 0, width, height);
+                DrawSky(g, area, new PointF(width * 0.5f, height * 0.3f), 44 * k, false);
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                FontFamily serif = Serif();
+                Color light = Color.FromArgb(246, 234, 200);
+                Color deep = Color.FromArgb(196, 160, 82);
+
+                DrawCentred(g, "CALAMITY", serif, 21 * k, 2.5f * k, width, height * 0.62f + 2 * k, light, deep);
+                DrawCentred(g, "LAUNCHER", serif, 10 * k, 5 * k, width, height * 0.62f + 32 * k, Theme.GoldLight, Theme.Gold);
+
+                RectangleF badge = new RectangleF((width - 38 * k) / 2f, height * 0.62f + 56 * k, 38 * k, 22 * k);
+                using (GraphicsPath frame = RoundedRectangle(badge, 3 * k))
+                using (Pen pen = new Pen(Theme.Gold, 1.2f * k))
+                {
+                    g.DrawPath(pen, frame);
+                }
+                using (Font badgeFont = new Font(serif, 13 * k, FontStyle.Regular, GraphicsUnit.Pixel))
+                using (SolidBrush text = new SolidBrush(light))
+                using (StringFormat centred = new StringFormat())
+                {
+                    centred.Alignment = StringAlignment.Center;
+                    centred.LineAlignment = StringAlignment.Center;
+                    g.DrawString("1.0", badgeFont, text, badge, centred);
+                }
+            }
+            return bitmap;
+        }
+
+        private static void DrawCentred(Graphics g, string text, FontFamily family, float emSize, float spacing, int width, float y, Color top, Color bottom)
+        {
+            float advance;
+            using (GraphicsPath probe = SpacedTextPath(g, text, family, FontStyle.Regular, emSize, PointF.Empty, spacing, out advance))
+            {
+                RectangleF bounds = probe.GetBounds();
+                DrawSpacedText(g, text, family, emSize, new PointF((width - bounds.Width) / 2f - bounds.X, y), spacing, top, bottom);
+            }
+        }
+
+        /// <summary>The small picture in the corner of the installer's inner pages: the icon on white.</summary>
+        public static Bitmap DrawWizardSmall(int size)
+        {
+            Bitmap bitmap = new Bitmap(size, size, PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(bitmap))
+            using (Bitmap icon = DrawIcon(size))
+            {
+                g.Clear(Color.White);
+                g.DrawImage(icon, 0, 0, size, size);
+            }
+            return bitmap;
+        }
+
+        /// <summary>Writes the application icon as a .ico file (PNG images at 16 to 256 pixels).</summary>
         public static void WriteIcon(string path)
         {
             int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 256 };

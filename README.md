@@ -12,7 +12,7 @@ A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers tha
 You need three things: the game installed from your disc, the patch files, and the address of the server you want to join.
 
 1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder. A fresh installation only contains `ffxivboot.exe`, `ffxivconfig.exe` and `ffxivupdater.exe`; that is normal. `ffxivgame.exe` is added by the first patch.
-2. **Get the launcher:** download `CalamityLauncher.exe` from the Releases page, or build it (see Build below). It is a single file; put it anywhere. If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
+2. **Get the launcher:** from the Releases page, either run the installer `CalamitySetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `CalamityLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see Build below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
 3. **Start the launcher** and set **Game folder** to your installation (**Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe`).
 4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
 5. **Enter the server address** the server's owner gave you. The login page fills itself in.
@@ -36,7 +36,17 @@ No Visual Studio is needed:
 build.bat
 ```
 
-This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon (`obj\calamity.ico`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code, so the repository holds no image files.
+This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code, so the repository holds no image files.
+
+If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (free; `winget install JRSoftware.InnoSetup`), `build.bat` also builds the installer, `bin\CalamitySetup-<version>.exe`, from `installer\CalamityLauncher.iss`. Without Inno Setup the installer step is skipped and the launcher is built as usual.
+
+## The installer
+
+`CalamitySetup-<version>.exe` installs the launcher for your Windows user only, into `%LOCALAPPDATA%\Programs\Calamity Launcher`, without an administrator prompt. Before the wizard opens it asks whether to install for you only or for all users; all users needs administrator rights and installs into Program Files. It adds a Start Menu shortcut, optionally a desktop shortcut, and an entry under **Settings > Apps** to uninstall it. Running a newer installer updates the existing installation in place.
+
+Uninstalling removes the launcher and its shortcuts. Your settings in `%APPDATA%\CalamityLauncher` are kept, so a reinstall remembers them; delete that folder by hand to remove them too. A `banner.png` you put in the install folder is also left behind.
+
+The installer does not change what the launcher needs at run time: updating a game installed under `C:\Program Files (x86)` still needs **Run as administrator**.
 
 ## The main window
 
@@ -119,6 +129,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
+- **Installer (17 December 2026, branch `installer`, built on `visual-rework`):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. Not yet tested: an install for all users, upgrading over an older installation, and the desktop-shortcut option.
 - **1.1.0 (17 December 2026, branch `visual-rework`):** new look; nothing about signing in, updating or starting the game changed.
   - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.
   - A banner across the top: night sky, red moon and falling star, the "Calamity Launcher" wordmark and a 1.0 badge, all drawn in code (no game artwork). An optional `banner.png` replaces the wordmark with an image of your own (see Your own banner image).
@@ -132,6 +143,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Known issues
 
+- **The installer is not code-signed,** so Windows SmartScreen may warn about an unknown publisher when you run it. Choose **More info** and then **Run anyway**. Only a code-signing certificate removes this warning.
 - **Some parts stay in the light Windows style:** the arrows of the CPU core box, message boxes, and the file and folder pickers. On Windows 10 before version 2004 the title bar stays light too.
 - **No patch download.** The launcher only applies patch files you already have; it does not download them, and the original online patcher is not set up by the server guide.
 - **Server address is limited to 19 characters.** The client has room for no more. Use the IP address if the host name is longer.
