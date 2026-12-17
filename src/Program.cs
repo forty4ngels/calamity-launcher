@@ -25,8 +25,15 @@ namespace CalamityLauncher
             if (args.Length >= 2 && args[0] == "--makeart")
             {
                 // Used by build.bat: the icon and the installer's pictures are drawn by the launcher itself,
-                // so no image file is kept in the repository.
+                // so these images are not kept in the repository.
                 Art.WriteBuildArt(args[1]);
+                return 0;
+            }
+
+            if (args.Length >= 2 && args[0] == "--makebanner")
+            {
+                // Draws the README banner (docs\banner.png), the one image kept in the repository.
+                Art.WriteReadmeBanner(args[1]);
                 return 0;
             }
 
