@@ -22,10 +22,11 @@ namespace CalamityLauncher
                 return SelfTest(args.Length >= 2 ? args[1] : null);
             }
 
-            if (args.Length >= 2 && args[0] == "--makeicon")
+            if (args.Length >= 2 && args[0] == "--makeart")
             {
-                // Used by build.bat: the icon is drawn by the launcher itself, so no image file is kept in the repository.
-                Art.WriteIcon(args[1]);
+                // Used by build.bat: the icon and the installer's pictures are drawn by the launcher itself,
+                // so no image file is kept in the repository.
+                Art.WriteBuildArt(args[1]);
                 return 0;
             }
 
