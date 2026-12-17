@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="Calamity Launcher" width="100%"></p>
+
 # Calamity Launcher
 
 A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server. It does two things:
@@ -36,7 +38,7 @@ No Visual Studio is needed:
 build.bat
 ```
 
-This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code, so the repository holds no image files.
+This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code. The one image kept in the repository is the README banner, `docs/banner.png`, which the launcher also draws: after a change to the colours, icon or wordmark, run `bin\CalamityLauncher.exe --makebanner docs\banner.png` and commit the new file.
 
 If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (free; `winget install JRSoftware.InnoSetup`), `build.bat` also builds the installer, `bin\CalamitySetup-<version>.exe`, from `installer\CalamityLauncher.iss`. Without Inno Setup the installer step is skipped and the launcher is built as usual.
 
@@ -129,6 +131,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
+- **Not yet released (branch `readme-banner`):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
 - **Installer (17 December 2026, branch `installer`, built on `visual-rework`):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. Not yet tested: an install for all users, and upgrading over an older installation.
 - **1.1.0 (17 December 2026, branch `visual-rework`):** new look; nothing about signing in, updating or starting the game changed.
   - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.

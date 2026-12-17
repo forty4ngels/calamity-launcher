@@ -334,6 +334,82 @@ namespace CalamityLauncher
             return bitmap;
         }
 
+        /// <summary>
+        /// Writes the README banner (docs/banner.png, 1280 x 320): the icon, the wordmark with the 1.0
+        /// badge, and the sky with the moon and falling star. Run "CalamityLauncher.exe --makebanner
+        /// docs\banner.png" again whenever the colours, icon or wordmark change.
+        /// </summary>
+        public static void WriteReadmeBanner(string path)
+        {
+            const int W = 1280, H = 320;
+            using (Bitmap bitmap = new Bitmap(W, H, PixelFormat.Format32bppArgb))
+            {
+                using (Graphics g = Graphics.FromImage(bitmap))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.Clear(Color.Transparent);
+                    RectangleF frame = new RectangleF(1, 1, W - 2, H - 2);
+                    using (GraphicsPath rounded = RoundedRectangle(frame, 22))
+                    {
+                        g.SetClip(rounded);
+                        DrawSky(g, new Rectangle(0, 0, W, H), new PointF(W - 150, 128), 76, true);
+
+                        // The icon at the left, on a soft gold glow.
+                        FillGlow(g, new PointF(150, 160), 150, Color.FromArgb(55, Theme.GoldLight));
+                        using (Bitmap icon = DrawIcon(184))
+                            g.DrawImage(icon, 58, 68, 184, 184);
+
+                        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                        FontFamily serif = Serif();
+                        Color light = Color.FromArgb(246, 234, 200);
+                        Color deep = Color.FromArgb(196, 160, 82);
+                        float left = 286;
+                        float width = DrawSpacedText(g, "CALAMITY", serif, 78, new PointF(left, 62), 10, light, deep);
+                        DrawSpacedText(g, "LAUNCHER", serif, 25, new PointF(left + 4, 156), 17, Theme.GoldLight, Theme.Gold);
+
+                        RectangleF badge = new RectangleF(left + width + 24, 96, 78, 44);
+                        using (GraphicsPath box = RoundedRectangle(badge, 7))
+                        using (SolidBrush fill = new SolidBrush(Color.FromArgb(120, 10, 12, 20)))
+                        using (Pen pen = new Pen(Theme.Gold, 2.2f))
+                        {
+                            g.FillPath(fill, box);
+                            g.DrawPath(pen, box);
+                        }
+                        using (Font badgeFont = new Font(serif, 28, FontStyle.Regular, GraphicsUnit.Pixel))
+                        using (SolidBrush text = new SolidBrush(light))
+                        using (StringFormat centred = new StringFormat())
+                        {
+                            centred.Alignment = StringAlignment.Center;
+                            centred.LineAlignment = StringAlignment.Center;
+                            g.DrawString("1.0", badgeFont, text, badge, centred);
+                        }
+
+                        // A gold rule that fades out at both ends, as in the window's banner.
+                        RectangleF rule = new RectangleF(left, 208, W - left - 120, 2);
+                        using (LinearGradientBrush brush = new LinearGradientBrush(rule, Color.Transparent, Color.Transparent, LinearGradientMode.Horizontal))
+                        {
+                            ColorBlend blend = new ColorBlend();
+                            blend.Colors = new[] { Color.FromArgb(0, Theme.Gold), Theme.Gold, Theme.Gold, Color.FromArgb(0, Theme.Gold) };
+                            blend.Positions = new[] { 0f, 0.06f, 0.55f, 1f };
+                            brush.InterpolationColors = blend;
+                            g.FillRectangle(brush, rule);
+                        }
+                        using (Font small = new Font("Segoe UI", 21, FontStyle.Regular, GraphicsUnit.Pixel))
+                        using (SolidBrush muted = new SolidBrush(Theme.Caption))
+                            g.DrawString("for FINAL FANTASY XIV 1.23b private servers", small, muted, left, 222);
+
+                        g.ResetClip();
+                        using (Pen rim = new Pen(Color.FromArgb(150, Theme.Gold), 2f))
+                            g.DrawPath(rim, rounded);
+                    }
+                }
+                string folder = Path.GetDirectoryName(Path.GetFullPath(path));
+                Directory.CreateDirectory(folder);
+                bitmap.Save(path, ImageFormat.Png);
+            }
+        }
+
         /// <summary>Writes the application icon as a .ico file (PNG images at 16 to 256 pixels).</summary>
         public static void WriteIcon(string path)
         {
