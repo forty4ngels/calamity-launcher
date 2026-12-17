@@ -19,7 +19,7 @@ namespace CalamityLauncher
         private readonly Button zipButton = new Button();
         private readonly ThemedProgressBar progressBar = new ThemedProgressBar();
         private readonly Label statusLabel = new Label();
-        private readonly Button startButton = new Button();
+        private readonly GoldButton startButton = new GoldButton();
         private readonly Button closeButton = new Button();
         private readonly BackgroundWorker worker = new BackgroundWorker();
         private int lastPercent = -1;
@@ -112,9 +112,8 @@ namespace CalamityLauncher
             Theme.StyleButton(closeButton);
             closeButton.Click += delegate { CloseOrCancel(); };
             startButton.Text = "Update";
-            startButton.AutoSize = true;
-            startButton.MinimumSize = new Size(110, 32);
-            Theme.StylePrimaryButton(startButton);
+            startButton.Font = new Font(Font.FontFamily, Font.Size + 1, FontStyle.Bold);
+            startButton.Size = new Size(110, 32);
             startButton.Click += delegate { Start(); };
             buttons.Controls.Add(closeButton);
             buttons.Controls.Add(startButton);
