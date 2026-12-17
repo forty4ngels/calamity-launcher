@@ -9,6 +9,8 @@ namespace CalamityLauncher
 {
     internal sealed class MainForm : Form
     {
+        private const int FieldWidth = 340;
+
         private readonly Settings settings;
 
         private readonly TextBox serverBox = new TextBox();
@@ -22,12 +24,15 @@ namespace CalamityLauncher
         private readonly CheckBox limitBox = new CheckBox();
         private readonly NumericUpDown coreBox = new NumericUpDown();
         private readonly LinkLabel createLink = new LinkLabel();
+        private readonly LinkLabel advancedLink = new LinkLabel();
         private readonly Label statusLabel = new Label();
         private readonly Button playButton = new Button();
         private readonly BackgroundWorker worker = new BackgroundWorker();
+        private readonly Control[] advancedControls;
 
         private bool loginUrlIsAutomatic;
         private bool updatingLoginUrl;
+        private bool advancedShown;
 
         public MainForm(Settings settings)
         {
@@ -39,44 +44,75 @@ namespace CalamityLauncher
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Font;
+            Theme.ApplyToForm(this);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
+
+            // Three stacked parts: the banner, the fields, and a footer with the status and Play.
+            TableLayoutPanel outer = new TableLayoutPanel();
+            outer.ColumnCount = 1;
+            outer.AutoSize = true;
+            outer.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            outer.Margin = Padding.Empty;
+            outer.Padding = Padding.Empty;
+
+            Banner banner = new Banner();
+            banner.Dock = DockStyle.Fill;
+            banner.Margin = Padding.Empty;
+            banner.Height = 150;
+            outer.Controls.Add(banner, 0, 0);
 
             TableLayoutPanel table = new TableLayoutPanel();
             table.ColumnCount = 3;
             table.AutoSize = true;
             table.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            table.Padding = new Padding(12);
+            table.Margin = Padding.Empty;
+            table.Padding = new Padding(22, 16, 22, 8);
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 330));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, FieldWidth));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
             int row = 0;
             AddRow(table, row++, "Server address", serverBox, null);
-            AddRow(table, row++, "Login page", loginUrlBox, null);
             AddRow(table, row++, "Username", userBox, null);
             passwordBox.UseSystemPasswordChar = true;
             AddRow(table, row++, "Password", passwordBox, null);
 
             createLink.Text = "Create an account on this server";
             createLink.AutoSize = true;
-            createLink.Margin = new Padding(3, 0, 3, 10);
+            createLink.Margin = new Padding(1, 0, 3, 10);
+            Theme.StyleLink(createLink);
             createLink.LinkClicked += delegate { OpenCreateAccount(); };
             table.Controls.Add(createLink, 1, row++);
 
             browseButton.Text = "Browse...";
             browseButton.AutoSize = true;
+            browseButton.Margin = new Padding(6, 3, 0, 3);
+            Theme.StyleButton(browseButton);
             browseButton.Click += delegate { BrowseForGame(); };
             AddRow(table, row++, "Game folder", folderBox, browseButton);
 
             versionLabel.AutoSize = true;
-            versionLabel.MaximumSize = new Size(330, 0);
-            versionLabel.Margin = new Padding(3, 4, 3, 3);
+            versionLabel.MaximumSize = new Size(FieldWidth, 0);
+            versionLabel.Margin = new Padding(1, 4, 3, 3);
             table.Controls.Add(versionLabel, 1, row);
             updateButton.Text = "Update...";
             updateButton.AutoSize = true;
+            updateButton.Margin = new Padding(6, 3, 0, 3);
+            Theme.StyleButton(updateButton);
             updateButton.Click += delegate { OpenUpdate(); };
             table.Controls.Add(updateButton, 2, row);
             row++;
+
+            // Settings most people never change sit behind a link; the link says what they are set to.
+            advancedLink.AutoSize = true;
+            advancedLink.Margin = new Padding(1, 10, 3, 4);
+            Theme.StyleLink(advancedLink);
+            advancedLink.LinkClicked += delegate { ShowAdvanced(!advancedShown); };
+            table.Controls.Add(advancedLink, 1, row);
+            table.SetColumnSpan(advancedLink, 2);
+            row++;
+
+            Label loginCaption = AddRow(table, row++, "Login page", loginUrlBox, null);
 
             FlowLayoutPanel limitPanel = new FlowLayoutPanel();
             limitPanel.AutoSize = true;
@@ -84,10 +120,12 @@ namespace CalamityLauncher
             limitPanel.Margin = new Padding(0, 6, 0, 0);
             limitBox.Text = "Limit the game to";
             limitBox.AutoSize = true;
-            limitBox.Margin = new Padding(3, 4, 0, 0);
+            limitBox.Margin = new Padding(1, 4, 0, 0);
+            Theme.StyleCheckBox(limitBox);
             coreBox.Minimum = 1;
             coreBox.Maximum = GameLauncher.CoreLimitThreshold - 1;
             coreBox.Width = 48;
+            Theme.StyleNumber(coreBox);
             Label coreLabel = new Label();
             coreLabel.Text = "CPU cores (this PC has " + Environment.ProcessorCount + ")";
             coreLabel.AutoSize = true;
@@ -102,27 +140,49 @@ namespace CalamityLauncher
             Label limitHelp = new Label();
             limitHelp.Text = "The 1.23b client closes itself at login when it can use 16 or more logical cores.";
             limitHelp.AutoSize = true;
-            limitHelp.MaximumSize = new Size(420, 0);
-            limitHelp.ForeColor = SystemColors.GrayText;
-            limitHelp.Margin = new Padding(3, 0, 3, 10);
+            limitHelp.MaximumSize = new Size(FieldWidth + 80, 0);
+            limitHelp.ForeColor = Theme.Muted;
+            limitHelp.Margin = new Padding(1, 2, 3, 6);
             table.Controls.Add(limitHelp, 1, row);
             table.SetColumnSpan(limitHelp, 2);
             row++;
 
+            advancedControls = new Control[] { loginCaption, loginUrlBox.Parent, limitPanel, limitHelp };
+            outer.Controls.Add(table, 0, 1);
+
+            // Footer: status on the left, Play on the right.
+            TableLayoutPanel footer = new TableLayoutPanel();
+            footer.ColumnCount = 2;
+            footer.Dock = DockStyle.Fill;
+            footer.AutoSize = true;
+            footer.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            footer.Margin = Padding.Empty;
+            footer.Padding = new Padding(22, 12, 22, 14);
+            footer.BackColor = Theme.Footer;
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footer.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                using (Pen pen = new Pen(Theme.Divider)) e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
+            };
+
             statusLabel.AutoSize = true;
-            statusLabel.MaximumSize = new Size(330, 0);
-            statusLabel.Margin = new Padding(3, 8, 3, 3);
-            table.Controls.Add(statusLabel, 1, row);
+            statusLabel.MaximumSize = new Size(FieldWidth, 0);
+            statusLabel.Anchor = AnchorStyles.Left;
+            statusLabel.Margin = new Padding(0, 3, 12, 3);
+            footer.Controls.Add(statusLabel, 0, 0);
 
-            playButton.Text = "Play";
+            playButton.Text = "PLAY";
             playButton.AutoSize = true;
-            playButton.MinimumSize = new Size(90, 30);
-            playButton.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            playButton.MinimumSize = new Size(140, 40);
+            playButton.Margin = Padding.Empty;
+            playButton.Anchor = AnchorStyles.Right;
+            Theme.StylePrimaryButton(playButton);
             playButton.Click += delegate { StartLogin(); };
-            table.Controls.Add(playButton, 2, row);
-            row++;
+            footer.Controls.Add(playButton, 1, 0);
+            outer.Controls.Add(footer, 0, 2);
 
-            Controls.Add(table);
+            Controls.Add(outer);
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             AcceptButton = playButton;
@@ -148,14 +208,18 @@ namespace CalamityLauncher
                 // Typing a login page of your own stops it following the server address;
                 // clearing the box makes it follow again.
                 loginUrlIsAutomatic = loginUrlBox.Text.Trim().Length == 0;
+                ShowAdvancedSummary();
             };
             loginUrlBox.Leave += delegate
             {
                 if (loginUrlIsAutomatic) SetLoginUrl(Settings.DefaultLoginUrl(serverBox.Text));
             };
-            limitBox.CheckedChanged += delegate { coreBox.Enabled = limitBox.Checked; };
+            limitBox.CheckedChanged += delegate { coreBox.Enabled = limitBox.Checked; ShowAdvancedSummary(); };
+            coreBox.ValueChanged += delegate { ShowAdvancedSummary(); };
             folderBox.TextChanged += delegate { ShowGameVersion(); };
             ShowGameVersion();
+            // A login page of your own is worth seeing; otherwise start folded.
+            ShowAdvanced(!loginUrlIsAutomatic);
 
             worker.DoWork += DoLoginAndLaunch;
             worker.RunWorkerCompleted += LoginAndLaunchCompleted;
@@ -166,16 +230,34 @@ namespace CalamityLauncher
             };
         }
 
-        private static void AddRow(TableLayoutPanel table, int row, string caption, Control control, Control extra)
+        private static Label AddRow(TableLayoutPanel table, int row, string caption, TextBox box, Control extra)
         {
-            Label label = new Label();
-            label.Text = caption;
-            label.AutoSize = true;
-            label.Margin = new Padding(3, 6, 8, 3);
+            Label label = Theme.MakeCaption(caption);
+            label.Anchor = AnchorStyles.Left;
+            label.Margin = new Padding(0, 4, 14, 4);
             table.Controls.Add(label, 0, row);
-            control.Dock = DockStyle.Fill;
-            table.Controls.Add(control, 1, row);
+            Field field = new Field(box);
+            field.Dock = DockStyle.Fill;
+            field.Margin = new Padding(0, 4, 0, 4);
+            table.Controls.Add(field, 1, row);
             if (extra != null) table.Controls.Add(extra, 2, row);
+            return label;
+        }
+
+        private void ShowAdvanced(bool show)
+        {
+            advancedShown = show;
+            SuspendLayout();
+            foreach (Control control in advancedControls) control.Visible = show;
+            ResumeLayout(true);
+            ShowAdvancedSummary();
+        }
+
+        private void ShowAdvancedSummary()
+        {
+            string cores = limitBox.Checked ? "game limited to " + coreBox.Value + " CPU cores" : "no CPU core limit";
+            string login = loginUrlIsAutomatic ? "" : ", custom login page";
+            advancedLink.Text = (advancedShown ? "Hide advanced settings" : "Advanced settings") + "  (" + cores + login + ")";
         }
 
         private void SetLoginUrl(string url)
@@ -217,7 +299,7 @@ namespace CalamityLauncher
             string folder = folderBox.Text.Trim();
             if (!GameLauncher.IsGameFolder(folder))
             {
-                versionLabel.ForeColor = SystemColors.GrayText;
+                versionLabel.ForeColor = Theme.Muted;
                 versionLabel.Text = folder.Length == 0 ? "" : "The game is not in this folder.";
                 updateButton.Visible = false;
                 return;
@@ -225,13 +307,13 @@ namespace CalamityLauncher
             string version = GameUpdater.ReadVersion(folder, "game.ver");
             if (GameUpdater.IsUpToDate(folder))
             {
-                versionLabel.ForeColor = SystemColors.GrayText;
-                versionLabel.Text = "Version " + version + " (1.23b)";
+                versionLabel.ForeColor = Theme.Good;
+                versionLabel.Text = "Version " + version + " (1.23b), ready to play";
                 updateButton.Visible = false;
             }
             else
             {
-                versionLabel.ForeColor = Color.Firebrick;
+                versionLabel.ForeColor = Theme.Bad;
                 versionLabel.Text = "Version " + (version ?? "not recorded") + ": needs updating to 1.23b"
                     + (GameLauncher.FindGameExe(folder) == null ? " (fresh installation)" : "");
                 updateButton.Visible = true;
@@ -264,7 +346,7 @@ namespace CalamityLauncher
 
         private void ShowStatus(string text, bool isError)
         {
-            statusLabel.ForeColor = isError ? Color.Firebrick : SystemColors.ControlText;
+            statusLabel.ForeColor = isError ? Theme.Bad : Theme.Text;
             statusLabel.Text = text;
         }
 
