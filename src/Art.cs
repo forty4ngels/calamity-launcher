@@ -143,18 +143,9 @@ namespace CalamityLauncher
         /// <summary>Draws text letter by letter with extra spacing, filled with a vertical gold gradient. Returns the width used.</summary>
         public static float DrawSpacedText(Graphics g, string text, FontFamily family, float emSize, PointF origin, float spacing, Color top, Color bottom)
         {
-            using (GraphicsPath path = new GraphicsPath())
-            using (StringFormat format = (StringFormat)StringFormat.GenericTypographic.Clone())
-            using (Font font = new Font(family, emSize, FontStyle.Regular, GraphicsUnit.Pixel))
+            float width;
+            using (GraphicsPath path = SpacedTextPath(g, text, family, FontStyle.Regular, emSize, origin, spacing, out width))
             {
-                format.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
-                float x = origin.X;
-                foreach (char c in text)
-                {
-                    string letter = c.ToString();
-                    path.AddString(letter, family, (int)FontStyle.Regular, emSize, new PointF(x, origin.Y), format);
-                    x += g.MeasureString(letter, font, PointF.Empty, format).Width + spacing;
-                }
                 RectangleF bounds = path.GetBounds();
                 if (bounds.Height > 0)
                 {
@@ -163,8 +154,28 @@ namespace CalamityLauncher
                         g.FillPath(brush, path);
                     }
                 }
-                return x - spacing - origin.X;
+                return width;
             }
+        }
+
+        /// <summary>The outline of text laid out letter by letter with extra spacing; width is the advance used.</summary>
+        public static GraphicsPath SpacedTextPath(Graphics g, string text, FontFamily family, FontStyle style, float emSize, PointF origin, float spacing, out float width)
+        {
+            GraphicsPath path = new GraphicsPath();
+            using (StringFormat format = (StringFormat)StringFormat.GenericTypographic.Clone())
+            using (Font font = new Font(family, emSize, style, GraphicsUnit.Pixel))
+            {
+                format.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
+                float x = origin.X;
+                foreach (char c in text)
+                {
+                    string letter = c.ToString();
+                    path.AddString(letter, family, (int)style, emSize, new PointF(x, origin.Y), format);
+                    x += g.MeasureString(letter, font, PointF.Empty, format).Width + spacing;
+                }
+                width = text.Length == 0 ? 0 : x - spacing - origin.X;
+            }
+            return path;
         }
 
         /// <summary>

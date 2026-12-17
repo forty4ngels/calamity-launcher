@@ -45,25 +45,6 @@ namespace CalamityLauncher
             button.Cursor = Cursors.Hand;
         }
 
-        /// <summary>The one gold button of a window: Play, or Update.</summary>
-        public static void StylePrimaryButton(Button button)
-        {
-            button.FlatStyle = FlatStyle.Flat;
-            button.BackColor = Gold;
-            button.ForeColor = OnGold;
-            button.Font = new Font(button.Font.FontFamily, button.Font.Size + 2, FontStyle.Bold);
-            button.FlatAppearance.BorderSize = 0;
-            button.FlatAppearance.MouseOverBackColor = GoldLight;
-            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(160, 128, 50);
-            button.UseVisualStyleBackColor = false;
-            button.Cursor = Cursors.Hand;
-            // Flat buttons draw disabled text in grey on the gold; dim the gold instead so it stays readable.
-            button.EnabledChanged += delegate
-            {
-                button.BackColor = button.Enabled ? Gold : Color.FromArgb(92, 80, 50);
-            };
-        }
-
         public static void StyleLink(LinkLabel link)
         {
             link.LinkColor = GoldText;
@@ -205,6 +186,172 @@ namespace CalamityLauncher
             using (Pen pen = new Pen(Theme.FieldBorder))
             {
                 g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The one gold button of a window (Play, or Update): rounded, with a gold gradient, a soft
+    /// highlight along the top, serif lettering and an optional play triangle.
+    /// </summary>
+    internal sealed class GoldButton : Button
+    {
+        private bool hover, pressed;
+        private readonly FontFamily serif = Art.Serif();
+
+        /// <summary>Draw a play triangle before the text.</summary>
+        public bool ShowPlayIcon;
+
+        /// <summary>Extra space between letters, as a share of the letter size.</summary>
+        public float LetterSpacing = 0.05f;
+
+        public GoldButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            FlatStyle = FlatStyle.Flat;
+            FlatAppearance.BorderSize = 0;
+            UseVisualStyleBackColor = false;
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; pressed = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { pressed = true; Invalidate(); } base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { pressed = false; Invalidate(); base.OnMouseUp(e); }
+        protected override void OnEnabledChanged(EventArgs e) { hover = pressed = false; Invalidate(); base.OnEnabledChanged(e); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent != null ? Parent.BackColor : Theme.Window);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color top, bottom, border, text;
+            if (!Enabled)
+            {
+                top = Color.FromArgb(98, 86, 58); bottom = Color.FromArgb(70, 60, 40);
+                border = Color.FromArgb(58, 50, 34); text = Color.FromArgb(44, 38, 24);
+            }
+            else if (pressed)
+            {
+                top = Color.FromArgb(150, 116, 44); bottom = Color.FromArgb(196, 160, 74);
+                border = Color.FromArgb(96, 72, 24); text = Theme.OnGold;
+            }
+            else if (hover)
+            {
+                top = Color.FromArgb(246, 218, 140); bottom = Color.FromArgb(190, 150, 62);
+                border = Color.FromArgb(120, 92, 32); text = Theme.OnGold;
+            }
+            else
+            {
+                top = Color.FromArgb(232, 200, 116); bottom = Color.FromArgb(166, 128, 48);
+                border = Color.FromArgb(110, 82, 28); text = Theme.OnGold;
+            }
+
+            float radius = Math.Max(3f, Height * 0.14f);
+            RectangleF outer = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+
+            using (GraphicsPath shape = Art.RoundedRectangle(outer, radius))
+            {
+                using (LinearGradientBrush fill = new LinearGradientBrush(outer, top, bottom, LinearGradientMode.Vertical))
+                {
+                    g.FillPath(fill, shape);
+                }
+
+                // A soft light band across the upper half.
+                if (Enabled && !pressed)
+                {
+                    RectangleF band = new RectangleF(outer.X + 1.5f, outer.Y + 1.5f, outer.Width - 3, outer.Height * 0.48f);
+                    using (GraphicsPath bandPath = Art.RoundedRectangle(band, Math.Max(2f, radius - 1.5f)))
+                    using (LinearGradientBrush shine = new LinearGradientBrush(new RectangleF(band.X, band.Y - 1, band.Width, band.Height + 2), Color.FromArgb(hover ? 90 : 70, 255, 250, 225), Color.FromArgb(0, 255, 250, 225), LinearGradientMode.Vertical))
+                    {
+                        g.FillPath(shine, bandPath);
+                    }
+                }
+
+                // A thin lighter line just inside the edge, brightest at the top.
+                RectangleF inner = new RectangleF(outer.X + 1, outer.Y + 1, outer.Width - 2, outer.Height - 2);
+                using (GraphicsPath innerPath = Art.RoundedRectangle(inner, Math.Max(2f, radius - 1)))
+                using (LinearGradientBrush rimBrush = new LinearGradientBrush(new RectangleF(inner.X, inner.Y - 1, inner.Width, inner.Height + 2), Color.FromArgb(Enabled ? 150 : 40, 255, 240, 196), Color.FromArgb(0, 255, 240, 196), LinearGradientMode.Vertical))
+                using (Pen rim = new Pen(rimBrush, 1f))
+                {
+                    g.DrawPath(rim, innerPath);
+                }
+
+                using (Pen edge = new Pen(border, 1f))
+                {
+                    g.DrawPath(edge, shape);
+                }
+            }
+
+            // Keyboard focus: a dark dotted line inside the edge.
+            if (Focused && ShowFocusCues && Enabled)
+            {
+                RectangleF focus = new RectangleF(outer.X + 4, outer.Y + 4, outer.Width - 8, outer.Height - 8);
+                using (GraphicsPath focusPath = Art.RoundedRectangle(focus, Math.Max(2f, radius - 3)))
+                using (Pen dotted = new Pen(Color.FromArgb(120, Theme.OnGold), 1f))
+                {
+                    dotted.DashStyle = DashStyle.Dot;
+                    g.DrawPath(dotted, focusPath);
+                }
+            }
+
+            // Lettering, centred, with the play triangle in front of it if wanted.
+            float emSize = Font.SizeInPoints * g.DpiY / 72f * 1.15f;
+            float width;
+            using (GraphicsPath letters = Art.SpacedTextPath(g, Text, serif, FontStyle.Bold, emSize, PointF.Empty, emSize * LetterSpacing, out width))
+            {
+                RectangleF bounds = letters.GetBounds();
+                if (bounds.Width <= 0) return;
+                float icon = ShowPlayIcon ? bounds.Height * 0.95f : 0;
+                float gap = ShowPlayIcon ? bounds.Height * 0.6f : 0;
+                float total = icon + gap + bounds.Width;
+                float offset = pressed ? 1 : 0;
+                float left = (Width - total) / 2f;
+                float topY = (Height - bounds.Height) / 2f + offset;
+
+                using (Matrix move = new Matrix())
+                {
+                    move.Translate(left + icon + gap - bounds.X, topY - bounds.Y);
+                    letters.Transform(move);
+                }
+
+                using (GraphicsPath triangle = new GraphicsPath())
+                {
+                    if (ShowPlayIcon)
+                    {
+                        float h = bounds.Height;
+                        triangle.AddPolygon(new[]
+                        {
+                            new PointF(left, topY),
+                            new PointF(left + icon, topY + h / 2f),
+                            new PointF(left, topY + h)
+                        });
+                    }
+
+                    // A light engraved edge below the dark lettering.
+                    if (Enabled)
+                    {
+                        using (Matrix down = new Matrix())
+                        using (GraphicsPath glow = (GraphicsPath)letters.Clone())
+                        using (GraphicsPath glowTriangle = (GraphicsPath)triangle.Clone())
+                        using (SolidBrush light = new SolidBrush(Color.FromArgb(pressed ? 40 : 90, 255, 244, 210)))
+                        {
+                            down.Translate(0, 1);
+                            glow.Transform(down);
+                            glowTriangle.Transform(down);
+                            g.FillPath(light, glow);
+                            if (ShowPlayIcon) g.FillPath(light, glowTriangle);
+                        }
+                    }
+                    using (SolidBrush ink = new SolidBrush(text))
+                    {
+                        g.FillPath(ink, letters);
+                        if (ShowPlayIcon) g.FillPath(ink, triangle);
+                    }
+                }
             }
         }
     }

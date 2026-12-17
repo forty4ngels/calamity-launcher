@@ -26,7 +26,7 @@ namespace CalamityLauncher
         private readonly LinkLabel createLink = new LinkLabel();
         private readonly LinkLabel advancedLink = new LinkLabel();
         private readonly Label statusLabel = new Label();
-        private readonly Button playButton = new Button();
+        private readonly GoldButton playButton = new GoldButton();
         private readonly BackgroundWorker worker = new BackgroundWorker();
         private readonly Control[] advancedControls;
 
@@ -173,11 +173,12 @@ namespace CalamityLauncher
             footer.Controls.Add(statusLabel, 0, 0);
 
             playButton.Text = "PLAY";
-            playButton.AutoSize = true;
-            playButton.MinimumSize = new Size(140, 40);
+            playButton.ShowPlayIcon = true;
+            playButton.LetterSpacing = 0.22f;
+            playButton.Font = new Font(Font.FontFamily, Font.Size + 3, FontStyle.Bold);
+            playButton.Size = new Size(160, 44);
             playButton.Margin = Padding.Empty;
             playButton.Anchor = AnchorStyles.Right;
-            Theme.StylePrimaryButton(playButton);
             playButton.Click += delegate { StartLogin(); };
             footer.Controls.Add(playButton, 1, 0);
             outer.Controls.Add(footer, 0, 2);
