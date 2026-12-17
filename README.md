@@ -131,7 +131,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
-- **Not yet released (branch `readme-banner`):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
+- **Not yet released (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
 - **Installer (17 December 2026, branch `installer`, built on `visual-rework`):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. Not yet tested: an install for all users, and upgrading over an older installation.
 - **1.1.0 (17 December 2026, branch `visual-rework`):** new look; nothing about signing in, updating or starting the game changed.
   - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.
