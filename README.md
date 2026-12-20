@@ -82,7 +82,7 @@ If the game is installed under `C:\Program Files (x86)`, Windows only allows cha
 To check a set of patch files without touching any game:
 
 ```
-CalamityLauncher.exe --checkpatches "C:\path	o\patches-or-zip" result.txt
+CalamityLauncher.exe --checkpatches "C:\path\to\patches-or-zip" result.txt
 ```
 
 This reads all 52 patches and verifies everything in them. The result is written to `result.txt`.
@@ -132,8 +132,8 @@ This prepares the client exactly as for a real start, confirms the values arrive
 ## Changes
 
 - **Not yet released (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
-- **Installer (17 December 2026, branch `installer`, built on `visual-rework`):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. Not yet tested: an install for all users, and upgrading over an older installation.
-- **1.1.0 (17 December 2026, branch `visual-rework`):** new look; nothing about signing in, updating or starting the game changed.
+- **1.1.0, the installer (17 December 2026):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. On 20 December 2026 the published `CalamitySetup-1.1.0.exe`, downloaded from the release, was installed silently; the installed launcher passed its self-test, and the uninstall left only the settings. Not yet tested: an install for all users, and upgrading over an older installation.
+- **1.1.0, the new look (17 December 2026):** nothing about signing in, updating or starting the game changed.
   - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.
   - A banner across the top: night sky, red moon and falling star, the "Calamity Launcher" wordmark and a 1.0 badge, all drawn in code (no game artwork). An optional `banner.png` replaces the wordmark with an image of your own (see Your own banner image).
   - An application icon (red moon on a dark square with a gold rim), drawn by the launcher at build time.
@@ -142,7 +142,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
   - The login page and CPU core limit moved under **Advanced settings**; the link shows their current values.
   - Tested: build and self-test pass; the Play button checked in its normal, hover, pressed and disabled looks; both windows checked in screenshots, including advanced settings opened, a game that needs updating, the update window with progress shown, and a custom `banner.png`. Tested by the owner on 17 December 2026: signing in with **Play** works from the new window. Not yet tested: an update run from the new update window (the update code is unchanged).
 - **1.0.1 (9 December 2026):** a fresh installation from the disc is accepted as the game folder. It has no `ffxivgame.exe` until the first patch adds it, so before this the **Update...** button never appeared for a new install. A folder with `ffxivboot.exe` is now accepted, and **Browse...** lets you pick either exe. Not yet confirmed on a real fresh installation.
-- **1.0 (8 December 2026):** first release: sign in, update the client to 1.23b from the official patch files, start the game against the chosen server, optional CPU core limit.
+- **1.0.0 (8 December 2026):** first release: sign in, update the client to 1.23b from the official patch files, start the game against the chosen server, optional CPU core limit.
 
 ## Known issues
 
