@@ -7,8 +7,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Calamity Launcher")]
 [assembly: AssemblyDescription("Launcher for FINAL FANTASY XIV 1.23b private servers")]
 [assembly: AssemblyProduct("Calamity Launcher")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 
 namespace CalamityLauncher
 {
@@ -106,6 +106,19 @@ namespace CalamityLauncher
             ok &= Check(report, "Version numbers are recognised",
                 GameUpdater.LooksLikeVersion("2012.09.19.0001") && !GameUpdater.LooksLikeVersion("1.23b") && GameUpdater.GameVersions.Length == 51
                 && GameUpdater.GameVersions[50] == GameUpdater.LatestGameVersion);
+
+            bool sizesComplete = GameUpdater.PatchSizes.Count == 52;
+            foreach (GameUpdater.Step step in GameUpdater.FullPlan()) sizesComplete &= GameUpdater.PatchSizes.ContainsKey(step.FileName);
+            ok &= Check(report, "Every patch has a known size", sizesComplete && GameUpdater.PatchSizes["D2012.09.19.0001.patch"] > 0);
+
+            ok &= Check(report, "Plain http login is noticed only for other computers",
+                LoginClient.PlainHttpServer("http://192.168.1.20/login.php") == "192.168.1.20"
+                && LoginClient.PlainHttpServer("http://Example.org:8080/login.php") == "example.org:8080"
+                && LoginClient.PlainHttpServer("http://127.0.0.1/login.php") == null
+                && LoginClient.PlainHttpServer("http://localhost/login.php") == null
+                && LoginClient.PlainHttpServer("http://[::1]/login.php") == null
+                && LoginClient.PlainHttpServer("https://example.org/login.php") == null
+                && LoginClient.PlainHttpServer("not an address") == null);
 
             if (reportPath != null) File.WriteAllText(reportPath, report.ToString());
             return ok ? 0 : 1;

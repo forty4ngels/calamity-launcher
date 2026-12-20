@@ -15,7 +15,7 @@ You need three things: the game installed from your disc, the patch files, and t
 
 1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder. A fresh installation only contains `ffxivboot.exe`, `ffxivconfig.exe` and `ffxivupdater.exe`; that is normal. `ffxivgame.exe` is added by the first patch.
 2. **Get the launcher:** from the Releases page, either run the installer `CalamitySetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `CalamityLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see Build below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
-3. **Start the launcher** and set **Game folder** to your installation (**Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe`).
+3. **Start the launcher** and check **Game folder**. If the game was installed with its own setup program, the launcher finds the folder itself. Otherwise press **Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe` in your installation.
 4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
 5. **Enter the server address** the server's owner gave you. The login page fills itself in.
 6. **Create your account:** click **Create an account on this server**, which opens the server's sign-up page in your browser. Then enter the username and password in the launcher.
@@ -54,7 +54,7 @@ The installer does not change what the launcher needs at run time: updating a ga
 
 - **Server address:** the host name or IP address of the server, for example `127.0.0.1` for a server on your own PC. At most 19 characters; use the IP address if the host name is longer.
 - **Username** and **Password:** your account on that server.
-- **Game folder:** the folder the game is installed in. The line below it shows the installed version (green when it is 1.23b and ready), and an **Update...** button when the game is not at 1.23b yet.
+- **Game folder:** the folder the game is installed in. On the first start the launcher looks for it: next to the launcher, then where the game's own setup program recorded it in Windows, then in the default `SquareEnix\FINAL FANTASY XIV` folders. The line below it shows the installed version (green when it is 1.23b and ready), and an **Update...** button when the game is not at 1.23b yet.
 - **Advanced settings:** a link that opens two settings most people never change. The link itself shows what they are set to.
   - **Login page:** filled in for you as `http://<server address>/login.php`. Change it only if the server's owner gave you a different address. Clear the box to make it follow the server address again. If you set a login page of your own, the advanced settings start opened.
   - **Limit the game to N CPU cores:** see below.
@@ -72,7 +72,7 @@ The game records its version in two small text files in the game folder: `boot.v
 
 The launcher reads the two files, works out which patches are still needed, and applies them in order:
 
-- Before anything is changed it checks that every needed patch file is present.
+- Before anything is changed it checks that every needed patch file is present and has exactly the size of the official file, so a truncated download or a wrong file is named before the update starts.
 - Every block of a patch is checked against its checksum, and every game file it writes is checked against the SHA-1 the patch states for it. A new file is written beside the old one and swapped in only after it passed, so a damaged patch stops the update without leaving a broken file.
 - After each patch the version file is updated. If the update is stopped or fails, press **Update** again and it continues from the last completed patch.
 - A patch only ever writes inside the game folder.
@@ -104,6 +104,7 @@ Starting the game changes nothing on disk. Game files are only ever changed by t
 
 - Your password is sent to the login page you entered. With an `http://` address it travels unencrypted; that is fine for a server on your own PC or home network, but use a password you use nowhere else. A server reachable over the internet should offer `https://`.
 - The password is never written to disk.
+- Before the password is sent to an `http://` login page on another computer, the launcher asks once for that server, and remembers the answer **Yes** in its settings. Login pages on this PC (`localhost`, `127.0.0.1`) and `https://` pages are not asked about.
 
 ## Troubleshooting
 
@@ -113,6 +114,7 @@ Starting the game changes nothing on disk. Game files are only ever changed by t
 | "Incorrect username." / "Incorrect password." | These come from the server. Create the account first if you have none. |
 | "The page answered, but it did not return a session id" | The address is not the server's login page. |
 | "This ffxivgame.exe is not the 1.23b client" | The game folder holds another version. Nothing was changed. Update the game first. |
+| "Patch files have the wrong size" | Those files are incomplete or not the official patch files. Get them again; nothing was changed. |
 | "Patch files are missing from the patch location" | The folder or zip does not hold all the patches that are still needed. The message names them. |
 | "... does not match its checksum" during an update | That patch file is damaged. Get it again, then press **Update**; the update continues where it stopped. |
 | "Windows does not allow changes in the game folder" | Run the launcher as administrator for the update. |
@@ -131,6 +133,11 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
+- **1.1.1 (not yet released, branch `improvements-1.1.1`):**
+  - The game folder is found on the first start from where the game's own setup program recorded it in Windows, before the default folders are tried.
+  - Patch files are checked against the sizes of the 52 official patches before an update starts; a file of the wrong size is named and nothing is changed. Before this, a truncated patch was only found partway through applying it.
+  - Before a password is sent to an `http://` login page on another computer, the launcher asks once for that server (see Security notes).
+  - Tested: the self-test (now 14 checks) passes; the registered game folder was found on this PC; 52 patch files of the wrong size were refused before anything was applied; the full set of official patches passes `--checkpatches` with the size check; the password question was answered No (nothing sent) and Yes (remembered, not asked again), and is not asked for `127.0.0.1` or `https://`; old settings files still load. Not yet tested: a real sign-in to a server on another computer.
 - **Not yet released (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
 - **1.1.0, the installer (17 December 2026):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. On 20 December 2026 the published `CalamitySetup-1.1.0.exe`, downloaded from the release, was installed silently; the installed launcher passed its self-test, and the uninstall left only the settings. Not yet tested: an install for all users, and upgrading over an older installation.
 - **1.1.0, the new look (17 December 2026):** nothing about signing in, updating or starting the game changed.

@@ -24,6 +24,20 @@ namespace CalamityLauncher
         private static readonly Regex SessionInTag = new Regex(@"<x-sqexauth\s[^>]*\bsid\s*=\s*""([0-9A-Fa-f]{56})""", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ErrorText = new Regex(@"class\s*=\s*""?(?:errorMessage|errorText)""?\s*>(.*?)<", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
+        /// <summary>
+        /// The server part (host and port, lower case) of a login page that would receive the
+        /// password unencrypted on its way across a network: an http:// address whose host is not
+        /// this PC. Null for https://, for this PC (localhost, 127.x.x.x, ::1) and for addresses that
+        /// are not valid. The launcher asks once per server before sending a password to one.
+        /// </summary>
+        public static string PlainHttpServer(string loginUrl)
+        {
+            Uri uri;
+            if (!Uri.TryCreate((loginUrl ?? "").Trim(), UriKind.Absolute, out uri)) return null;
+            if (uri.Scheme != Uri.UriSchemeHttp || uri.IsLoopback) return null;
+            return uri.Authority.ToLowerInvariant();
+        }
+
         public static string Login(string loginUrl, string username, string password)
         {
             Uri uri;

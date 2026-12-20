@@ -40,6 +40,33 @@ namespace CalamityLauncher
             "2012.09.19.0001"
         };
 
+        /// <summary>
+        /// The size in bytes of each official patch file. A file of another size is truncated or not the
+        /// official file, so it is refused before anything is applied. Taken from a complete set of the
+        /// official patches (and matching the sizes other 1.x launchers publish).
+        /// </summary>
+        public static readonly Dictionary<string, long> PatchSizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "D2010.09.18.0000.patch", 5571687 }, { "D2010.09.19.0000.patch", 444398866 }, { "D2010.09.23.0000.patch", 6907277 },
+            { "D2010.09.28.0000.patch", 18803280 }, { "D2010.10.07.0001.patch", 19226330 }, { "D2010.10.14.0000.patch", 19464329 },
+            { "D2010.10.22.0000.patch", 19778252 }, { "D2010.10.26.0000.patch", 19778391 }, { "D2010.11.25.0002.patch", 250718651 },
+            { "D2010.11.30.0000.patch", 6921623 }, { "D2010.12.06.0000.patch", 7158904 }, { "D2010.12.13.0000.patch", 263311481 },
+            { "D2010.12.21.0000.patch", 7521358 }, { "D2011.01.18.0000.patch", 9954265 }, { "D2011.02.01.0000.patch", 11632816 },
+            { "D2011.02.10.0000.patch", 11714096 }, { "D2011.03.01.0000.patch", 77464101 }, { "D2011.03.24.0000.patch", 108923937 },
+            { "D2011.03.30.0000.patch", 109010880 }, { "D2011.04.13.0000.patch", 341603850 }, { "D2011.04.21.0000.patch", 343579198 },
+            { "D2011.05.19.0000.patch", 344239925 }, { "D2011.06.10.0000.patch", 344334860 }, { "D2011.07.20.0000.patch", 584926805 },
+            { "D2011.07.26.0000.patch", 7649141 }, { "D2011.08.05.0000.patch", 152064532 }, { "D2011.08.09.0000.patch", 8573687 },
+            { "D2011.08.16.0000.patch", 6118907 }, { "D2011.10.04.0000.patch", 677633296 }, { "D2011.10.12.0001.patch", 28941655 },
+            { "D2011.10.27.0000.patch", 29179764 }, { "D2011.12.14.0000.patch", 374617428 }, { "D2011.12.23.0000.patch", 22363713 },
+            { "D2012.01.18.0000.patch", 48998794 }, { "D2012.01.24.0000.patch", 49126606 }, { "D2012.01.31.0000.patch", 49536396 },
+            { "D2012.03.07.0000.patch", 320630782 }, { "D2012.03.09.0000.patch", 8312819 }, { "D2012.03.22.0000.patch", 22027738 },
+            { "D2012.03.29.0000.patch", 8322920 }, { "D2012.04.04.0000.patch", 8678570 }, { "D2012.04.23.0001.patch", 289511791 },
+            { "D2012.05.08.0000.patch", 27266546 }, { "D2012.05.15.0000.patch", 27416023 }, { "D2012.05.22.0000.patch", 27742726 },
+            { "D2012.06.06.0000.patch", 129984024 }, { "D2012.06.19.0000.patch", 133434217 }, { "D2012.06.26.0000.patch", 133581048 },
+            { "D2012.07.21.0000.patch", 253224781 }, { "D2012.08.10.0000.patch", 42851112 }, { "D2012.09.06.0000.patch", 20566711 },
+            { "D2012.09.19.0001.patch", 20874726 },
+        };
+
         public sealed class Step
         {
             public bool IsBoot;
@@ -145,6 +172,23 @@ namespace CalamityLauncher
                 string list = string.Join(", ", missing.GetRange(0, Math.Min(4, missing.Count)).ToArray());
                 if (missing.Count > 4) list += " and " + (missing.Count - 4) + " more";
                 throw new PatchException("Patch files are missing from the patch location: " + list + ". Nothing was changed.");
+            }
+
+            // A patch of the wrong size is truncated or not the official file: say so now, not halfway through.
+            List<string> wrongSize = new List<string>();
+            foreach (Step step in steps)
+            {
+                long expected;
+                long actual = source.GetSize(step.FileName);
+                if (PatchSizes.TryGetValue(step.FileName, out expected) && actual != expected)
+                    wrongSize.Add(step.FileName + " (" + actual.ToString("N0") + " bytes, should be " + expected.ToString("N0") + ")");
+            }
+            if (wrongSize.Count > 0)
+            {
+                string list = string.Join(", ", wrongSize.GetRange(0, Math.Min(3, wrongSize.Count)).ToArray());
+                if (wrongSize.Count > 3) list += " and " + (wrongSize.Count - 3) + " more";
+                throw new PatchException("Patch files have the wrong size, so they are incomplete or not the official files: " + list
+                    + ". Get them again. Nothing was changed.");
             }
 
             if (!checkOnly) CheckWritable(gameFolder);

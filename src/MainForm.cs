@@ -273,6 +273,7 @@ namespace CalamityLauncher
             string[] candidates =
             {
                 Path.GetDirectoryName(Application.ExecutablePath),
+                GameLauncher.FindRegisteredGameFolder(),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "SquareEnix", "FINAL FANTASY XIV"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "SquareEnix", "FINAL FANTASY XIV")
             };
@@ -386,6 +387,8 @@ namespace CalamityLauncher
                 return;
             }
 
+            if (!ConfirmPlainHttp(request.LoginUrl)) return;
+
             settings.ServerAddress = request.Server;
             settings.LoginUrl = loginUrlIsAutomatic ? "" : request.LoginUrl;
             settings.Username = request.Username;
@@ -397,6 +400,34 @@ namespace CalamityLauncher
             playButton.Enabled = false;
             ShowStatus("Signing in...", false);
             worker.RunWorkerAsync(request);
+        }
+
+        /// <summary>
+        /// Before a password goes to an http:// login page on another computer, where it would cross
+        /// the network unencrypted, asks once for that server. True to go ahead.
+        /// </summary>
+        private bool ConfirmPlainHttp(string loginUrl)
+        {
+            string server = LoginClient.PlainHttpServer(loginUrl);
+            if (server == null) return true;
+            foreach (string agreed in settings.PlainHttpServers)
+            {
+                if (string.Equals(agreed, server, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+
+            DialogResult answer = MessageBox.Show(this,
+                "The login page of " + server + " uses http://, not https://, so your password will travel to it unencrypted. "
+                + "Anyone who can watch the network between this PC and the server could read it.\n\n"
+                + "That is usual for a server on your own PC or home network. Use a password you use nowhere else.\n\n"
+                + "Send the password to " + server + "? You will not be asked again for this server.",
+                "Unencrypted login page", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (answer != DialogResult.Yes)
+            {
+                ShowStatus("Not signed in. Ask the server's owner for an https:// login page, or press Play again to send it anyway.", false);
+                return false;
+            }
+            settings.PlainHttpServers.Add(server);
+            return true;
         }
 
         private static void DoLoginAndLaunch(object sender, DoWorkEventArgs e)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
 
@@ -17,6 +18,12 @@ namespace CalamityLauncher
         public string PatchLocation = "";
         public bool LimitCores = Environment.ProcessorCount >= GameLauncher.CoreLimitThreshold;
         public int CoreCount = 8;
+
+        /// <summary>
+        /// Servers (host:port) whose plain http:// login page the user agreed to send the password to.
+        /// Asked once per server; see LoginClient.PlainHttpServer.
+        /// </summary>
+        public List<string> PlainHttpServers = new List<string>();
 
         public static string FilePath
         {

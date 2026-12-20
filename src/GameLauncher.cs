@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using Microsoft.Win32;
 
 namespace CalamityLauncher
 {
@@ -67,6 +68,49 @@ namespace CalamityLauncher
             {
                 return false;
             }
+        }
+
+        // The game's installer registers it under this uninstall key. On 64-bit Windows it lands in
+        // the 32-bit view (WOW6432Node), so both views are read.
+        private const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{F2C4E6E0-EB78-4824-A212-6DF6AF0E8E82}";
+
+        /// <summary>
+        /// The game folder the game's own installer recorded in the registry, or null. The installer
+        /// stores the parent folder (InstallLocation, e.g. ...\SquareEnix) and the product name
+        /// (DisplayName, "FINAL FANTASY XIV"), which together name the game folder.
+        /// </summary>
+        public static string FindRegisteredGameFolder()
+        {
+            foreach (RegistryView view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+            {
+                try
+                {
+                    using (RegistryKey root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                    using (RegistryKey key = root.OpenSubKey(UninstallKey))
+                    {
+                        if (key == null) continue;
+                        string location = key.GetValue("InstallLocation") as string;
+                        string name = key.GetValue("DisplayName") as string;
+                        if (string.IsNullOrWhiteSpace(location)) continue;
+                        location = location.Trim().Trim('"');
+                        string[] candidates =
+                        {
+                            string.IsNullOrWhiteSpace(name) ? null : Path.Combine(location, name.Trim()),
+                            Path.Combine(location, "FINAL FANTASY XIV"),
+                            location
+                        };
+                        foreach (string candidate in candidates)
+                        {
+                            if (candidate != null && IsGameFolder(candidate)) return candidate;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // No access, or a value that is not a usable path: try the other view.
+                }
+            }
+            return null;
         }
 
         /// <summary>Builds the "sqex0002..." launch argument for a session id.</summary>
