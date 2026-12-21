@@ -117,6 +117,7 @@ namespace CalamityLauncher
                 && LoginClient.PlainHttpServer("http://127.0.0.1/login.php") == null
                 && LoginClient.PlainHttpServer("http://localhost/login.php") == null
                 && LoginClient.PlainHttpServer("http://[::1]/login.php") == null
+                && LoginClient.PlainHttpServer("http://[FE80::1]:8080/login.php") == "[fe80::1]:8080"
                 && LoginClient.PlainHttpServer("https://example.org/login.php") == null
                 && LoginClient.PlainHttpServer("not an address") == null);
 

@@ -89,25 +89,38 @@ namespace CalamityLauncher
                     using (RegistryKey key = root.OpenSubKey(UninstallKey))
                     {
                         if (key == null) continue;
-                        string location = key.GetValue("InstallLocation") as string;
-                        string name = key.GetValue("DisplayName") as string;
-                        if (string.IsNullOrWhiteSpace(location)) continue;
-                        location = location.Trim().Trim('"');
-                        string[] candidates =
-                        {
-                            string.IsNullOrWhiteSpace(name) ? null : Path.Combine(location, name.Trim()),
-                            Path.Combine(location, "FINAL FANTASY XIV"),
-                            location
-                        };
-                        foreach (string candidate in candidates)
-                        {
-                            if (candidate != null && IsGameFolder(candidate)) return candidate;
-                        }
+                        string found = GameFolderFromInstallEntry(key.GetValue("InstallLocation") as string, key.GetValue("DisplayName") as string);
+                        if (found != null) return found;
                     }
                 }
                 catch (Exception)
                 {
-                    // No access, or a value that is not a usable path: try the other view.
+                    // No access to the key: try the other view.
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The game folder named by an uninstall entry's InstallLocation and DisplayName, if it holds
+        /// the game; otherwise null. Tries the two joined, then the usual folder name, then the
+        /// location itself. Values that are not usable paths are skipped.
+        /// </summary>
+        internal static string GameFolderFromInstallEntry(string location, string displayName)
+        {
+            if (string.IsNullOrWhiteSpace(location)) return null;
+            location = location.Trim().Trim('"').Trim();
+            string[] names = { displayName, "FINAL FANTASY XIV", null };
+            foreach (string name in names)
+            {
+                try
+                {
+                    string candidate = name == null ? location : string.IsNullOrWhiteSpace(name) ? null : Path.Combine(location, name.Trim());
+                    if (candidate != null && IsGameFolder(candidate)) return Path.GetFullPath(candidate);
+                }
+                catch (Exception)
+                {
+                    // An invalid character or a path Windows cannot use: try the next one.
                 }
             }
             return null;

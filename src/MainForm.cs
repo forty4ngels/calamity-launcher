@@ -423,7 +423,7 @@ namespace CalamityLauncher
                 "Unencrypted login page", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.Yes)
             {
-                ShowStatus("Not signed in. Ask the server's owner for an https:// login page, or press Play again to send it anyway.", false);
+                ShowStatus("Not signed in; the password was not sent. To send it anyway, press Play again and answer Yes.", false);
                 return false;
             }
             settings.PlainHttpServers.Add(server);

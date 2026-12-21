@@ -35,7 +35,12 @@ namespace CalamityLauncher
             Uri uri;
             if (!Uri.TryCreate((loginUrl ?? "").Trim(), UriKind.Absolute, out uri)) return null;
             if (uri.Scheme != Uri.UriSchemeHttp || uri.IsLoopback) return null;
-            return uri.Authority.ToLowerInvariant();
+            string host = uri.Host;
+            IPAddress address;
+            // .NET Framework writes IPv6 hosts out in full; show them in their usual short form.
+            if (uri.HostNameType == UriHostNameType.IPv6 && IPAddress.TryParse(uri.DnsSafeHost, out address))
+                host = "[" + address + "]";
+            return (uri.IsDefaultPort ? host : host + ":" + uri.Port).ToLowerInvariant();
         }
 
         public static string Login(string loginUrl, string username, string password)
