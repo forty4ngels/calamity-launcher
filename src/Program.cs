@@ -136,7 +136,7 @@ namespace CalamityLauncher
             try
             {
                 GameLauncher.Launch(gameFolder, "127.0.0.1", new string('0', 56), GameLauncher.CoreLimitThreshold - 1, true);
-                result = "PASS  The game client was prepared and checked (it was not run).";
+                result = "PASS  The game client was prepared and checked, including the core-limit fix (it was not run).";
             }
             catch (LaunchException e)
             {

@@ -91,12 +91,14 @@ This reads all 52 patches and verifies everything in them. The result is written
 
 This box is under **Advanced settings**. The 1.23b client closes itself right after you press the login button when it is allowed to use 16 or more logical CPU cores. With this box ticked, the launcher restricts the game to the number of cores you choose (1 to 15) before the game begins to run, which avoids the crash. It is ticked automatically on PCs with 16 or more logical cores. The game does not benefit from more than a few cores, so the default of 8 costs nothing.
 
+The client itself asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which used to undo the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory while it is suspended, so the limit stays. The game file on disk is not changed.
+
 ## What the launcher does when you press Play
 
 1. It sends your username and password to the server's login page (an HTTP form post) and reads the session id from the answer. Both kinds of Meteor login page are understood: `login.php` (answers with `ffxiv://login_success?sessionId=...`) and `login/index.php` (answers with an `<x-sqexauth>` tag).
 2. It starts `ffxivgame.exe` from your game folder in a suspended state, with the launch argument the client expects (session id, language and region, encrypted with Blowfish).
 3. While the game is suspended it sets two values **in the memory of the running game**: the lobby server address (the client only knows `lobby01.ffxiv.com`) and the clock value used for the lobby handshake. It first checks that both places contain what the 1.23b client has there, and refuses any other file.
-4. It applies the CPU core limit, if ticked, and lets the game run.
+4. If the CPU core limit is ticked, it applies the limit and skips the client's own request for every CPU (a 2-byte jump in memory, made only when the 15 bytes there are exactly what 1.23b has), then lets the game run.
 
 Starting the game changes nothing on disk. Game files are only ever changed by the update, and only with the official patch files.
 
@@ -133,13 +135,14 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
-- **1.1.1 (not yet released, branch `improvements-1.1.1`):**
+- **1.1.1 (21 December 2026):**
+  - **The CPU core limit now holds on PCs with 32 or more logical cores.** The client asks Windows for every CPU when it starts, which on such PCs undid the limit and let the game crash now and then. The launcher now skips that request in memory before the game runs. Tested on a 32-core PC with the real game: with 1.1.0 the game was back on all 32 CPUs within a millisecond of starting; with 1.1.1 it stayed on 8. `--checkgame` checks the fix too. Not yet tested: a full play session.
   - The game folder is found on the first start from where the game's own setup program recorded it in Windows, before the default folders are tried.
   - Patch files are checked against the sizes of the 52 official patches before an update starts; a file of the wrong size is named and nothing is changed. Before this, a truncated patch was only found partway through applying it.
   - Before a password is sent to an `http://` login page on another computer, the launcher asks once for that server (see Security notes).
   - Tested: the self-test (now 14 checks) passes; the registered game folder was found on this PC; 52 patch files of the wrong size were refused before anything was applied; the full set of official patches passes `--checkpatches` with the size check; the password question was answered No (nothing sent) and Yes (remembered, not asked again), and is not asked for `127.0.0.1` or `https://`; old settings files still load. Not yet tested: a real sign-in to a server on another computer.
   - Audited before merging (21 December 2026): edge cases checked for each change. Registry: a missing entry, blank, quoted or invalid paths, a non-default folder, a renamed game folder, a folder that no longer exists. Patches: only the needed patches are size-checked, missing files are reported first, sizes inside a zip, lower-case names. Password question: upper-case addresses, default and other ports, IPv6, https, ftp, empty addresses, saved answers. Fixed in the audit: an unusable path stored in Windows no longer stops the other folder guesses, IPv6 addresses are shown in their short form in the question, and the message after answering No says how to send the password anyway.
-- **Not yet released (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
+- **Also in 1.1.1 (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
 - **1.1.0, the installer (17 December 2026):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. On 20 December 2026 the published `CalamitySetup-1.1.0.exe`, downloaded from the release, was installed silently; the installed launcher passed its self-test, and the uninstall left only the settings. Not yet tested: an install for all users, and upgrading over an older installation.
 - **1.1.0, the new look (17 December 2026):** nothing about signing in, updating or starting the game changed.
   - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.

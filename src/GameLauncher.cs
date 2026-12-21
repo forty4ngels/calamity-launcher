@@ -38,6 +38,21 @@ namespace CalamityLauncher
         private const uint FixedTime = 0x50E0E812;          // replaced by "mov eax, FixedTime"
         private const uint ServerUtc = 1356916742;
 
+        // At the start of WinMain the client calls SetProcessAffinityMask(GetCurrentProcess(), -1),
+        // asking for every CPU. With 16 to 31 logical CPUs Windows refuses that mask, but with 32 or
+        // more it succeeds and undoes the core limit, and the game can fail again. The 15 bytes of that
+        // call are replaced by a 2-byte jump over them; the per-thread affinity call after it stays,
+        // and Windows keeps it inside the process limit.
+        private const uint AffinityResetRva = 0x00003698;
+        private static readonly byte[] AffinityResetCode =
+        {
+            0x6A, 0xFF,                               // push -1
+            0xFF, 0x15, 0xCC, 0xE1, 0xF3, 0x00,       // call [GetCurrentProcess]
+            0x50,                                     // push eax
+            0xFF, 0x15, 0xA8, 0xE1, 0xF3, 0x00        // call [SetProcessAffinityMask]
+        };
+        private static readonly byte[] AffinityResetSkip = { 0xEB, 0x0D };  // jmp +13, past the call
+
         public static string FindGameExe(string gameFolder)
         {
             if (string.IsNullOrWhiteSpace(gameFolder)) return null;
@@ -207,6 +222,20 @@ namespace CalamityLauncher
                 Encoding.ASCII.GetBytes(lobbyHost, 0, lobbyHost.Length, newHost, 0);
                 Write(process.hProcess, ImageBase + LobbyHostRva, newHost);
 
+                // Keep the core limit: skip the client's own "use every CPU" call. Only done when a
+                // limit is set and the call is exactly where 1.23b has it; otherwise left as it is.
+                bool skipAffinityReset = false;
+                if (coreLimit > 0)
+                {
+                    byte[] code = Read(process.hProcess, ImageBase + AffinityResetRva, AffinityResetCode.Length);
+                    skipAffinityReset = SameBytes(code, AffinityResetCode);
+                    if (skipAffinityReset)
+                    {
+                        Write(process.hProcess, ImageBase + AffinityResetRva, AffinityResetSkip);
+                        FlushInstructionCache(process.hProcess, new IntPtr(ImageBase + AffinityResetRva), new UIntPtr((uint)AffinityResetSkip.Length));
+                    }
+                }
+
                 byte[] movEax = new byte[5];
                 movEax[0] = 0xB8;
                 Buffer.BlockCopy(BitConverter.GetBytes(FixedTime), 0, movEax, 1, 4);
@@ -223,6 +252,8 @@ namespace CalamityLauncher
                     UIntPtr nowMask, sysMask;
                     GetProcessAffinityMask(process.hProcess, out nowMask, out sysMask);
                     if (coreLimit > 0) same &= CountBits(nowMask.ToUInt64()) <= coreLimit;
+                    if (coreLimit > 0)
+                        same &= skipAffinityReset && SameBytes(Read(process.hProcess, ImageBase + AffinityResetRva, AffinityResetSkip.Length), AffinityResetSkip);
                     TerminateProcess(process.hProcess, 0);
                     if (!same) throw new LaunchException("The values did not arrive in the game's memory.");
                 }
@@ -256,6 +287,13 @@ namespace CalamityLauncher
                 }
             }
             return result;
+        }
+
+        private static bool SameBytes(byte[] a, byte[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
         }
 
         private static int CountBits(ulong mask)
