@@ -143,8 +143,11 @@ Starting the game changes nothing on disk. Game files are only ever changed by t
 
 ## Troubleshooting
 
+For the causes and step-by-step fixes of the most common problems (game folder not found, patch sizes, the unencrypted-login question, the game closing after login, error 30002, ports and firewall), see [Troubleshooting and FAQ](docs/FAQ.md).
+
 | What you see | What to do |
 |---|---|
+| "The game is not in this folder." / "Choose the folder the game is installed in." | Press **Browse...** and pick `ffxivgame.exe` or `ffxivboot.exe` in your game folder ([more](docs/FAQ.md#the-launcher-cant-find-my-game-folder)). |
 | "Could not reach the login page" | The server's web server is not running, the address is wrong, or a firewall blocks it. Open the login page address in a browser to check. |
 | "Incorrect username." / "Incorrect password." | These come from the server. Create the account first if you have none. |
 | "The page answered, but it did not return a session id" | The address is not the server's login page. |
@@ -155,7 +158,8 @@ Starting the game changes nothing on disk. Game files are only ever changed by t
 | "Windows does not allow changes in the game folder" | Run the launcher as administrator for the update. |
 | "Windows wants administrator rights" | Right-click the launcher and choose **Run as administrator**. |
 | The game starts, then says the lobby cannot be reached | The server's Lobby Server is not running or port 54994 is blocked. |
-| The game closes right after the login button | Tick the CPU core limit (see above). |
+| The game closes right after the login button | Tick the CPU core limit (see above). On a PC with 32 or more logical cores, use 1.1.1 or later ([more](docs/FAQ.md#the-game-closes-right-after-i-log-in)). |
+| Error 30002 when you choose a character | A server setting: the server owner sets `public_address` in the Lobby Server's config ([more](docs/FAQ.md#error-30002-when-i-choose-a-character)). |
 | You reach character select, pick a character, and nothing more happens | The server's `servers` table points at an address your PC cannot reach (see the server's setup guide). |
 
 To test a game folder without starting the game:
@@ -179,6 +183,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 - Before a password is sent to an `http://` login page on another computer, the launcher asks once for that server (see [Security notes](#security-notes)).
 - Tested: the self-test (now 14 checks) passes; the registered game folder was found on this PC; 52 patch files of the wrong size were refused before anything was applied; the full set of official patches passes `--checkpatches` with the size check; the password question was answered No (nothing sent) and Yes (remembered, not asked again), and is not asked for `127.0.0.1` or `https://`; old settings files still load. Not yet tested: a real sign-in to a server on another computer.
 - Audited before merging (21 December 2026): edge cases checked for each change. Registry: a missing entry, blank, quoted or invalid paths, a non-default folder, a renamed game folder, a folder that no longer exists. Patches: only the needed patches are size-checked, missing files are reported first, sizes inside a zip, lower-case names. Password question: upper-case addresses, default and other ports, IPv6, https, ftp, empty addresses, saved answers. Fixed in the audit: an unusable path stored in Windows no longer stops the other folder guesses, IPv6 addresses are shown in their short form in the question, and the message after answering No says how to send the password anyway.
+- **Troubleshooting and FAQ (21 December 2026):** a new guide, [docs/FAQ.md](docs/FAQ.md), with causes and fixes for the most common problems, linked from [Troubleshooting](#troubleshooting). Documentation only.
 - **README banner (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
 
 ### 1.1.0 (17 December 2026)
