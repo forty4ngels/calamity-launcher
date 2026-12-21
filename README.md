@@ -6,14 +6,14 @@
 
 Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Server fork · Server Panel
 
-| | |
-|---|---|
-| **What it is** | A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server. |
-| **Who it's for** | Players joining such a server. Server owners can point their players here. |
-| **Start here** | [Quick start](#quick-start): seven steps from an installed game to playing. |
-| **Version** | 1.1.1 on `main` (tag `v1.1.1`, 21 December 2026). The Releases page offers 1.1.0 until the 1.1.1 release is published. See [Changes](#changes). |
-| **Requirements** | Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)). |
-| **License** | [MIT](#license) |
+**At a glance**
+
+- **What it is:** A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server.
+- **Who it's for:** Players joining such a server. Server owners can point their players here.
+- **Start here:** [Quick start](#quick-start), seven steps from an installed game to playing.
+- **Version:** 1.1.1 on `main` (tag `v1.1.1`, 21 December 2026). The Releases page offers 1.1.0 until the 1.1.1 release is published. See [Changes](#changes).
+- **Requirements:** Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)).
+- **License:** [MIT](#license)
 
 ## Contents
 
@@ -33,7 +33,7 @@ Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Serve
 
 ## What it does
 
-A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server. It does two things:
+The launcher does two things:
 
 - **Updates your installed game to 1.23b** from the official patch files you already have.
 - **Signs you in and starts the game** connected to the server you choose.
@@ -45,7 +45,7 @@ A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers tha
 You need three things: the game installed from your disc, the patch files, and the address of the server you want to join.
 
 1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder. A fresh installation only contains `ffxivboot.exe`, `ffxivconfig.exe` and `ffxivupdater.exe`; that is normal. `ffxivgame.exe` is added by the first patch.
-2. **Get the launcher:** from the Releases page, either run the installer `CalamitySetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `CalamityLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see Build below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
+2. **Get the launcher:** from the Releases page, either run the installer `CalamitySetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `CalamityLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see [Build](#build) below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
 3. **Start the launcher** and check **Game folder**. If the game was installed with its own setup program, the launcher finds the folder itself. Otherwise press **Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe` in your installation.
 4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
 5. **Enter the server address** the server's owner gave you. The login page fills itself in.
