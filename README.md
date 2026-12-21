@@ -2,6 +2,37 @@
 
 # Calamity Launcher
 
+**A small Windows launcher that updates FINAL FANTASY XIV 1.0 to version 1.23b and starts it on a private server.**
+
+Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Server fork · Server Panel
+
+| | |
+|---|---|
+| **What it is** | A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server. |
+| **Who it's for** | Players joining such a server. Server owners can point their players here. |
+| **Start here** | [Quick start](#quick-start): seven steps from an installed game to playing. |
+| **Version** | 1.1.1 on `main` (tag `v1.1.1`, 21 December 2026). The Releases page offers 1.1.0 until the 1.1.1 release is published. See [Changes](#changes). |
+| **Requirements** | Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)). |
+| **License** | [MIT](#license) |
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Quick start](#quick-start)
+- [Requirements](#requirements)
+- [Build](#build)
+- [The installer](#the-installer)
+- [The main window](#the-main-window)
+- [Updating the game](#updating-the-game)
+- [What the launcher does when you press Play](#what-the-launcher-does-when-you-press-play)
+- [Security notes](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [Changes](#changes)
+- [Known issues](#known-issues)
+- [License](#license)
+
+## What it does
+
 A small Windows launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server. It does two things:
 
 - **Updates your installed game to 1.23b** from the official patch files you already have.
@@ -34,8 +65,8 @@ After the first time, only step 7 is needed: the launcher remembers everything e
 
 No Visual Studio is needed:
 
-```
-build.bat
+```powershell
+.\build.bat
 ```
 
 This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code. The one image kept in the repository is the README banner, `docs/banner.png`, which the launcher also draws: after a change to the colours, icon or wordmark, run `bin\CalamityLauncher.exe --makebanner docs\banner.png` and commit the new file.
@@ -81,8 +112,8 @@ If the game is installed under `C:\Program Files (x86)`, Windows only allows cha
 
 To check a set of patch files without touching any game:
 
-```
-CalamityLauncher.exe --checkpatches "C:\path\to\patches-or-zip" result.txt
+```powershell
+.\CalamityLauncher.exe --checkpatches "C:\path\to\patches-or-zip" result.txt
 ```
 
 This reads all 52 patches and verifies everything in them. The result is written to `result.txt`.
@@ -127,41 +158,55 @@ Starting the game changes nothing on disk. Game files are only ever changed by t
 
 To test a game folder without starting the game:
 
-```
-CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
+```powershell
+.\CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
 ```
 
 This prepares the client exactly as for a real start, confirms the values arrived, and ends the process before it runs. The result is written to `result.txt`.
 
 ## Changes
 
-- **1.1.1 (21 December 2026):**
-  - **The CPU core limit now holds on PCs with 32 or more logical cores.** The client asks Windows for every CPU when it starts, which on such PCs undid the limit and let the game crash now and then. The launcher now skips that request in memory before the game runs. Tested on a 32-core PC with the real game: with 1.1.0 the game was back on all 32 CPUs within a millisecond of starting; with 1.1.1 it stayed on 8. `--checkgame` checks the fix too. Not yet tested: a full play session.
-  - The game folder is found on the first start from where the game's own setup program recorded it in Windows, before the default folders are tried.
-  - Patch files are checked against the sizes of the 52 official patches before an update starts; a file of the wrong size is named and nothing is changed. Before this, a truncated patch was only found partway through applying it.
-  - Before a password is sent to an `http://` login page on another computer, the launcher asks once for that server (see Security notes).
-  - Tested: the self-test (now 14 checks) passes; the registered game folder was found on this PC; 52 patch files of the wrong size were refused before anything was applied; the full set of official patches passes `--checkpatches` with the size check; the password question was answered No (nothing sent) and Yes (remembered, not asked again), and is not asked for `127.0.0.1` or `https://`; old settings files still load. Not yet tested: a real sign-in to a server on another computer.
-  - Audited before merging (21 December 2026): edge cases checked for each change. Registry: a missing entry, blank, quoted or invalid paths, a non-default folder, a renamed game folder, a folder that no longer exists. Patches: only the needed patches are size-checked, missing files are reported first, sizes inside a zip, lower-case names. Password question: upper-case addresses, default and other ports, IPv6, https, ftp, empty addresses, saved answers. Fixed in the audit: an unusable path stored in Windows no longer stops the other folder guesses, IPv6 addresses are shown in their short form in the question, and the message after answering No says how to send the password anyway.
-- **Also in 1.1.1 (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
-- **1.1.0, the installer (17 December 2026):** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see The installer). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. On 20 December 2026 the published `CalamitySetup-1.1.0.exe`, downloaded from the release, was installed silently; the installed launcher passed its self-test, and the uninstall left only the settings. Not yet tested: an install for all users, and upgrading over an older installation.
-- **1.1.0, the new look (17 December 2026):** nothing about signing in, updating or starting the game changed.
+> **In short:** 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
+
+### 1.1.1 (21 December 2026)
+
+- **The CPU core limit now holds on PCs with 32 or more logical cores.** The client asks Windows for every CPU when it starts, which on such PCs undid the limit and let the game crash now and then. The launcher now skips that request in memory before the game runs. Tested on a 32-core PC with the real game: with 1.1.0 the game was back on all 32 CPUs within a millisecond of starting; with 1.1.1 it stayed on 8. `--checkgame` checks the fix too. Not yet tested: a full play session.
+- The game folder is found on the first start from where the game's own setup program recorded it in Windows, before the default folders are tried.
+- Patch files are checked against the sizes of the 52 official patches before an update starts; a file of the wrong size is named and nothing is changed. Before this, a truncated patch was only found partway through applying it.
+- Before a password is sent to an `http://` login page on another computer, the launcher asks once for that server (see [Security notes](#security-notes)).
+- Tested: the self-test (now 14 checks) passes; the registered game folder was found on this PC; 52 patch files of the wrong size were refused before anything was applied; the full set of official patches passes `--checkpatches` with the size check; the password question was answered No (nothing sent) and Yes (remembered, not asked again), and is not asked for `127.0.0.1` or `https://`; old settings files still load. Not yet tested: a real sign-in to a server on another computer.
+- Audited before merging (21 December 2026): edge cases checked for each change. Registry: a missing entry, blank, quoted or invalid paths, a non-default folder, a renamed game folder, a folder that no longer exists. Patches: only the needed patches are size-checked, missing files are reported first, sizes inside a zip, lower-case names. Password question: upper-case addresses, default and other ports, IPv6, https, ftp, empty addresses, saved answers. Fixed in the audit: an unusable path stored in Windows no longer stops the other folder guesses, IPv6 addresses are shown in their short form in the question, and the message after answering No says how to send the password anyway.
+- **README banner (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
+
+### 1.1.0 (17 December 2026)
+
+- **The installer:** `build.bat` builds `CalamitySetup-<version>.exe` with Inno Setup 6 when it is installed (see [The installer](#the-installer)). The wizard's side and corner pictures are drawn by the launcher during the build, in the same style as its banner. Tested with Inno Setup 6.7.3: a full install through the wizard (welcome, folder, shortcuts, install, finish with **Launch Calamity Launcher**), the installed files, Start Menu shortcut and Apps entry checked, the launcher started from the last page, and a silent uninstall that removed everything except the settings. The desktop-shortcut option was tested too: the shortcut was created with the right target and removed on uninstall. On 20 December 2026 the published `CalamitySetup-1.1.0.exe`, downloaded from the release, was installed silently; the installed launcher passed its self-test, and the uninstall left only the settings. Not yet tested: an install for all users, and upgrading over an older installation.
+- **The new look:** nothing about signing in, updating or starting the game changed.
   - Dark theme for both windows, with a dark title bar on Windows 10 (version 2004 or later) and Windows 11.
-  - A banner across the top: night sky, red moon and falling star, the "Calamity Launcher" wordmark and a 1.0 badge, all drawn in code (no game artwork). An optional `banner.png` replaces the wordmark with an image of your own (see Your own banner image).
+  - A banner across the top: night sky, red moon and falling star, the "Calamity Launcher" wordmark and a 1.0 badge, all drawn in code (no game artwork). An optional `banner.png` replaces the wordmark with an image of your own (see [Your own banner image](#your-own-banner-image)).
   - An application icon (red moon on a dark square with a gold rim), drawn by the launcher at build time.
   - Drawn gold **Play** and **Update** buttons: rounded, with a gold gradient, a soft highlight, serif lettering and a play triangle on **Play**; they brighten under the mouse, darken when pressed, dim while the launcher is busy, and show a dotted outline when reached with the Tab key. Text boxes get a gold border while you type in them, and the update window a gold progress bar.
   - The game version line is green when the game is ready and red when it needs updating.
   - The login page and CPU core limit moved under **Advanced settings**; the link shows their current values.
   - Tested: build and self-test pass; the Play button checked in its normal, hover, pressed and disabled looks; both windows checked in screenshots, including advanced settings opened, a game that needs updating, the update window with progress shown, and a custom `banner.png`. Tested by the owner on 17 December 2026: signing in with **Play** works from the new window. Not yet tested: an update run from the new update window (the update code is unchanged).
-- **1.0.1 (9 December 2026):** a fresh installation from the disc is accepted as the game folder. It has no `ffxivgame.exe` until the first patch adds it, so before this the **Update...** button never appeared for a new install. A folder with `ffxivboot.exe` is now accepted, and **Browse...** lets you pick either exe. Not yet confirmed on a real fresh installation.
-- **1.0.0 (8 December 2026):** first release: sign in, update the client to 1.23b from the official patch files, start the game against the chosen server, optional CPU core limit.
+
+### 1.0.1 (9 December 2026)
+
+- A fresh installation from the disc is accepted as the game folder. It has no `ffxivgame.exe` until the first patch adds it, so before this the **Update...** button never appeared for a new install. A folder with `ffxivboot.exe` is now accepted, and **Browse...** lets you pick either exe. Not yet confirmed on a real fresh installation.
+
+### 1.0.0 (8 December 2026)
+
+- First release: sign in, update the client to 1.23b from the official patch files, start the game against the chosen server, optional CPU core limit.
 
 ## Known issues
+
+> **In short:** Windows may warn about the unsigned installer, there is no patch download, server addresses are limited to 19 characters, and only the 1.23b client is accepted.
 
 - **The installer is not code-signed,** so Windows SmartScreen may warn about an unknown publisher when you run it. Choose **More info** and then **Run anyway**. Only a code-signing certificate removes this warning.
 - **Some parts stay in the light Windows style:** the arrows of the CPU core box, message boxes, and the file and folder pickers. On Windows 10 before version 2004 the title bar stays light too.
 - **No patch download.** The launcher only applies patch files you already have; it does not download them, and the original online patcher is not set up by the server guide.
 - **Server address is limited to 19 characters.** The client has room for no more. Use the IP address if the host name is longer.
-- **Plain HTTP login.** The bundled Meteor login pages are HTTP unless the server owner puts them behind HTTPS (see Security notes).
+- **Plain HTTP login.** The bundled Meteor login pages are HTTP unless the server owner puts them behind HTTPS (see [Security notes](#security-notes)).
 - **Only the 1.23b `ffxivgame.exe` is accepted for Play.** Any other build is refused before anything is changed; update the game first.
 - **A CPU core limit applied from outside the launcher** (Task Manager or another tool, after the game has started) can still crash now and then, because the client counts the cores early. Use the launcher's box.
 
