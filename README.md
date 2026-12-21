@@ -38,7 +38,8 @@ The launcher does two things:
 - **Updates your installed game to 1.23b** from the official patch files you already have.
 - **Signs you in and starts the game** connected to the server you choose.
 
-**This repository contains the launcher only.** It includes no game files and no patch files, and it downloads none. You need your own legitimately obtained copy of the game and your own copy of the patch files.
+> [!IMPORTANT]
+> **This repository contains the launcher only.** It includes no game files and no patch files, and it downloads none. You need your own legitimately obtained copy of the game and your own copy of the patch files.
 
 ## Quick start
 
@@ -52,7 +53,8 @@ You need three things: the game installed from your disc, the patch files, and t
 6. **Create your account:** click **Create an account on this server**, which opens the server's sign-up page in your browser. Then enter the username and password in the launcher.
 7. Press **Play**.
 
-After the first time, only step 7 is needed: the launcher remembers everything except your password.
+> [!TIP]
+> After the first time, only step 7 is needed: the launcher remembers everything except your password.
 
 ## Requirements
 
@@ -166,6 +168,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Changes
 
+> [!NOTE]
 > **In short:** 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
 
 ### 1.1.1 (21 December 2026)
@@ -200,6 +203,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 ## Known issues
 
+> [!NOTE]
 > **In short:** Windows may warn about the unsigned installer, there is no patch download, server addresses are limited to 19 characters, and only the 1.23b client is accepted.
 
 - **The installer is not code-signed,** so Windows SmartScreen may warn about an unknown publisher when you run it. Choose **More info** and then **Run anyway**. Only a code-signing certificate removes this warning.
