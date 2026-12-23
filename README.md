@@ -11,7 +11,7 @@ Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Serve
 - **What it is:** A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server.
 - **Who it's for:** Players joining such a server. Server owners can point their players here.
 - **Start here:** [Quick start](#quick-start), seven steps from an installed game to playing.
-- **Version:** 1.1.1 on `main` (tag `v1.1.1`, 21 December 2026). The Releases page offers 1.1.0 until the 1.1.1 release is published. See [Changes](#changes).
+- **Version:** 1.1.1 on `main` (tag `v1.1.1`, 21 December 2026). 1.1.1 is not on the Releases page yet: the newest version to download there is 1.1.0. Until it is, you can [build](#build) 1.1.1 yourself. See [Changes](#changes).
 - **Requirements:** Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)).
 - **License:** [MIT](#license)
 
@@ -47,7 +47,7 @@ You need three things: the game installed from your disc, the patch files, and t
 
 1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder. A fresh installation only contains `ffxivboot.exe`, `ffxivconfig.exe` and `ffxivupdater.exe`; that is normal. `ffxivgame.exe` is added by the first patch.
 2. **Get the launcher:** from the Releases page, either run the installer `CalamitySetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `CalamityLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see [Build](#build) below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
-3. **Start the launcher** and check **Game folder**. If the game was installed with its own setup program, the launcher finds the folder itself. Otherwise press **Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe` in your installation.
+3. **Start the launcher** and check **Game folder**. If the game was installed with its own setup program, the launcher finds the folder itself (1.1.0 finds it only in the default place under Program Files). Otherwise press **Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe` in your installation.
 4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
 5. **Enter the server address** the server's owner gave you. The login page fills itself in.
 6. **Create your account:** click **Create an account on this server**, which opens the server's sign-up page in your browser. Then enter the username and password in the launcher.
@@ -158,7 +158,7 @@ For the causes and step-by-step fixes of the most common problems (game folder n
 | "Windows does not allow changes in the game folder" | Run the launcher as administrator for the update. |
 | "Windows wants administrator rights" | Right-click the launcher and choose **Run as administrator**. |
 | The game starts, then says the lobby cannot be reached | The server's Lobby Server is not running or port 54994 is blocked. |
-| The game closes right after the login button | Tick the CPU core limit (see above). On a PC with 32 or more logical cores, use 1.1.1 or later ([more](docs/FAQ.md#the-game-closes-right-after-i-log-in)). |
+| The game closes right after the login button | Tick the CPU core limit (see above). On a PC with 32 or more logical cores the limit only holds from 1.1.1 on, which is not on the Releases page yet; until then, [build](#build) it yourself from `main` ([more](docs/FAQ.md#the-game-closes-right-after-i-log-in)). |
 | Error 30002 when you choose a character | A server setting: the server owner sets `public_address` in the Lobby Server's config ([more](docs/FAQ.md#error-30002-when-i-choose-a-character)). |
 | You reach character select, pick a character, and nothing more happens | The server's `servers` table points at an address your PC cannot reach (see the server's setup guide). |
 
@@ -184,6 +184,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 - Tested: the self-test (now 14 checks) passes; the registered game folder was found on this PC; 52 patch files of the wrong size were refused before anything was applied; the full set of official patches passes `--checkpatches` with the size check; the password question was answered No (nothing sent) and Yes (remembered, not asked again), and is not asked for `127.0.0.1` or `https://`; old settings files still load. Not yet tested: a real sign-in to a server on another computer.
 - Audited before merging (21 December 2026): edge cases checked for each change. Registry: a missing entry, blank, quoted or invalid paths, a non-default folder, a renamed game folder, a folder that no longer exists. Patches: only the needed patches are size-checked, missing files are reported first, sizes inside a zip, lower-case names. Password question: upper-case addresses, default and other ports, IPv6, https, ftp, empty addresses, saved answers. Fixed in the audit: an unusable path stored in Windows no longer stops the other folder guesses, IPv6 addresses are shown in their short form in the question, and the message after answering No says how to send the password anyway.
 - **Troubleshooting and FAQ (21 December 2026):** a new guide, [docs/FAQ.md](docs/FAQ.md), with causes and fixes for the most common problems, linked from [Troubleshooting](#troubleshooting). Documentation only.
+- **Documentation corrected (23 December 2026):** the README and the FAQ no longer send players to a 1.1.1 download that is not published yet, and the FAQ no longer says that earlier releases list SHA-256 values. Documentation only.
 - **README banner (on main since 17 December 2026):** a banner at the top of this README (`docs/banner.png`), drawn by the launcher's own artwork code. A new `--makebanner <file>` switch redraws it. The launcher's window and behaviour are unchanged.
 
 ### 1.1.0 (17 December 2026)

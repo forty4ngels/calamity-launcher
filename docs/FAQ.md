@@ -2,6 +2,8 @@
 
 Answers to the problems Calamity Launcher users run into most often, with what causes each one and how to fix it. For a one-line list of every error message, see [Troubleshooting](../README.md#troubleshooting) in the README.
 
+This guide describes version 1.1.1, which is not on the Releases page yet; the newest version to download there is 1.1.0. What is marked "since 1.1.1" is not in 1.1.0. To use it now, build the launcher yourself from `main` (see [Build](../README.md#build)).
+
 > [!NOTE]
 > **In short:** most problems are a game folder the launcher can't find, patch files that are incomplete, a server that is not reachable from your PC, or a PC with many CPU cores. Each has a fix below. None of them damage your game: the launcher checks first and changes nothing when something is wrong.
 
@@ -67,7 +69,7 @@ The launcher keeps the list of servers you said yes to in its settings file, `%A
 
 **What to do:** open **Advanced settings** and tick **Limit the game to ... CPU cores**. The launcher ticks it by itself on PCs with 16 or more logical cores, and the default of 8 cores costs the game nothing.
 
-**Still closing on a PC with 32 or more logical cores?** Update the launcher to 1.1.1. The client asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which undid the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory before the game runs, so the limit holds. The game file on disk is not changed.
+**Still closing on a PC with 32 or more logical cores?** Update the launcher to 1.1.1 once it is on the Releases page; until then, build it yourself from `main` (see [Build](../README.md#build)). The client asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which undid the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory before the game runs, so the limit holds. The game file on disk is not changed.
 
 To check the limit is working, open Task Manager while the game runs, go to **Details**, right-click `ffxivgame.exe` and choose **Set affinity**: only the number of cores you chose should be ticked.
 
@@ -132,10 +134,10 @@ Yes:
 .\CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
 ```
 
-It prepares the game exactly as for a real start, including the core-limit fix, checks that everything arrived, and ends the game before it runs. The result is written to `result.txt`.
+It prepares the game exactly as for a real start, including the core-limit fix (since 1.1.1), checks that everything arrived, and ends the game before it runs. The result is written to `result.txt`.
 
 **Windows SmartScreen warns about the launcher or the installer.**
-The files are not signed. Choose **More info**, then **Run anyway**. Recent releases list the SHA-256 of each file in their notes.
+The files are not signed. Choose **More info**, then **Run anyway**. From 1.1.1 on, the release notes list the SHA-256 of each file.
 
 **Where are my settings?**
 In `%APPDATA%\CalamityLauncher\settings.xml`. Uninstalling the launcher keeps them. Delete that file to start over.
