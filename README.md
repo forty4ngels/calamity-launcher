@@ -107,7 +107,7 @@ The game records its version in two small text files in the game folder: `boot.v
 The launcher reads the two files, works out which patches are still needed, and applies them in order:
 
 - Before anything is changed it checks that every needed patch file is present and has exactly the size of the official file, so a truncated download or a wrong file is named before the update starts.
-- Every block of a patch is checked against its checksum, and every game file it writes is checked against the SHA-1 the patch states for it. A new file is written beside the old one and swapped in only after it passed, so a damaged patch stops the update without leaving a broken file.
+- Every block of a patch is checked against its checksum, and every game file it writes is checked against the SHA-1 the patch states for it. A new file is written beside the old one and swapped in only after it passed, so a damaged patch stops the update without leaving a half-written file (one rare exception: [Known issues](#known-issues)).
 - After each patch the version file is updated. If the update is stopped or fails, press **Update** again and it continues from the last completed patch.
 - A patch only ever writes inside the game folder.
 
@@ -225,8 +225,9 @@ This prepares the client exactly as for a real start, confirms the values arrive
 ## Known issues
 
 > [!NOTE]
-> **In short:** Windows may warn about the unsigned installer, there is no patch download, server addresses are limited to 19 characters, and only the 1.23b client is accepted.
+> **In short:** Run `--checkpatches` before updating a game, because a damaged patch file can harm the game folder. Windows may warn about the unsigned installer, there is no patch download, server addresses are limited to 19 characters, and only the 1.23b client is accepted.
 
+- **A damaged patch file can harm the game folder (up to 1.2.0).** If a patch file has the right size but is damaged exactly in a file or folder name, the launcher can delete or overwrite the wrong files before it notices and stops. This is rare, and it only concerns updating; a game that is already at 1.23b is not affected. Until it is fixed, check your patch files before you update: run `--checkpatches` ([how](#updating-the-game)), which doesn't touch the game, and update only if `result.txt` says `PASS`. The next version will check every patch file completely before it changes anything.
 - **The installer is not code-signed,** so Windows SmartScreen may warn about an unknown publisher when you run it. Choose **More info** and then **Run anyway**. Only a code-signing certificate removes this warning.
 - **Some parts stay in the light Windows style:** the arrows of the CPU core box, message boxes, and the file and folder pickers. On Windows 10 before version 2004 the title bar stays light too.
 - **A taskbar pin of the Calamity Launcher stops working after the upgrade to 1.2.0,** because the program file has a new name. Unpin it and pin the Zodiark Launcher instead. The same goes for a shortcut you made yourself.

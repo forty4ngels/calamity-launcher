@@ -45,7 +45,7 @@ A game copied from another PC or unpacked from an archive has no record in Windo
 
 Nothing was changed in your game folder, so it is safe to try again. To check a whole patch set without a game folder, see `--checkpatches` under [Updating the game](../README.md#updating-the-game) in the README.
 
-A size that matches is not yet proof that a file is undamaged: during the update the launcher also checks every file it writes against the checksum stored in the patch. A damaged patch then stops with "... does not match its checksum"; get that file again and press **Update**, and the update continues where it stopped.
+A size that matches is not yet proof that a file is undamaged: during the update the launcher also checks every file it writes against the checksum stored in the patch. A damaged patch then stops with "... does not match its checksum"; get that file again and press **Update**, and the update continues where it stopped. In versions up to 1.2.0 a damaged file can, in rare cases, harm the game folder first, so run `--checkpatches` before you update ([Known issues](../README.md#known-issues)).
 
 ## The launcher warns about an unencrypted login page
 
