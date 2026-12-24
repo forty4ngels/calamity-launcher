@@ -2,7 +2,7 @@
 
 Answers to the problems Calamity Launcher users run into most often, with what causes each one and how to fix it. For a one-line list of every error message, see [Troubleshooting](../README.md#troubleshooting) in the README.
 
-This guide describes version 1.1.1, which is not on the Releases page yet; the newest version to download there is 1.1.0. What is marked "since 1.1.1" is not in 1.1.0. To use it now, build the launcher yourself from `main` (see [Build](../README.md#build)).
+This guide describes version 1.1.1, the newest version on the [Releases page](https://github.com/forty4ngels/calamity-launcher/releases/latest), published on 24 December 2026. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
 
 > [!NOTE]
 > **In short:** most problems are a game folder the launcher can't find, patch files that are incomplete, a server that is not reachable from your PC, or a PC with many CPU cores. Each has a fix below. None of them damage your game: the launcher checks first and changes nothing when something is wrong.
@@ -27,9 +27,9 @@ This guide describes version 1.1.1, which is not on the Releases page yet; the n
 2. the folder the game's own setup program recorded in Windows (since 1.1.1);
 3. `SquareEnix\FINAL FANTASY XIV` under `C:\Program Files (x86)` and `C:\Program Files`.
 
-A game copied from another PC, unpacked from an archive, or moved after installing has no record in Windows, so only steps 1 and 3 can find it.
+A game copied from another PC or unpacked from an archive has no record in Windows, and the record of a game moved after installing still names the old folder, so only steps 1 and 3 can find it.
 
-**What to do:** press **Browse...** and pick `ffxivgame.exe` or `ffxivboot.exe` inside your game folder. A fresh installation from the disc has only `ffxivboot.exe` until the first update adds `ffxivgame.exe`; either file is fine. The launcher remembers the folder.
+**What to do:** press **Browse...** and pick `ffxivgame.exe` or `ffxivboot.exe` inside your game folder. A fresh installation from the disc has only `ffxivboot.exe` until the first update adds `ffxivgame.exe`; either file is fine. The launcher remembers the folder once you press **Play** with the game at 1.23b.
 
 ## The update says patch files have the wrong size
 
@@ -69,7 +69,7 @@ The launcher keeps the list of servers you said yes to in its settings file, `%A
 
 **What to do:** open **Advanced settings** and tick **Limit the game to ... CPU cores**. The launcher ticks it by itself on PCs with 16 or more logical cores, and the default of 8 cores costs the game nothing.
 
-**Still closing on a PC with 32 or more logical cores?** Update the launcher to 1.1.1 once it is on the Releases page; until then, build it yourself from `main` (see [Build](../README.md#build)). The client asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which undid the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory before the game runs, so the limit holds. The game file on disk is not changed.
+**Still closing on a PC with 32 or more logical cores?** Update the launcher to 1.1.1 or later from the [Releases page](https://github.com/forty4ngels/calamity-launcher/releases/latest). The client asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which undid the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory before the game runs, so the limit holds. The game file on disk is not changed.
 
 To check the limit is working, open Task Manager while the game runs, go to **Details**, right-click `ffxivgame.exe` and choose **Set affinity**: only the number of cores you chose should be ticked.
 
@@ -117,7 +117,7 @@ Players don't change anything in the launcher. Their **Server address** stays th
 |---|---|
 | "Could not reach the login page" | The web login page (port 80), or the web server allows only its own PC |
 | The game starts, then says the lobby cannot be reached | The Lobby Server (54994) |
-| Characters are listed, but choosing one does nothing or fails | The World Server (54992), `public_address` (see [error 30002](#error-30002-when-i-choose-a-character)), or a world address in the server's `servers` table that the player's PC cannot reach |
+| Characters are listed, but choosing one does nothing or fails | The World Server (54992), `public_address` (see [error 30002](#error-30002-when-i-choose-a-character)), or, on a Meteor server without that setting, a world address in its `servers` table that the player's PC cannot reach |
 
 ## Other questions
 
