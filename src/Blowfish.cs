@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     /// <summary>
     /// Blowfish block cipher (Bruce Schneier, 1993; unpatented, public domain algorithm).

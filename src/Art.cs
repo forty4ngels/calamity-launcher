@@ -7,11 +7,11 @@ using System.Drawing.Text;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     /// <summary>
     /// The launcher's artwork, all drawn in code: a night sky with a red moon and a falling star,
-    /// the "Calamity" wordmark and a 1.0 badge. Nothing here comes from the game.
+    /// the "Zodiark" wordmark and a 1.0 badge. Nothing here comes from the game.
     /// </summary>
     internal static class Art
     {
@@ -258,14 +258,14 @@ namespace CalamityLauncher
         }
 
         /// <summary>
-        /// Writes everything the build needs into a folder: calamity.ico, and the installer's wizard
+        /// Writes everything the build needs into a folder: zodiark.ico, and the installer's wizard
         /// images (wizard-NNN.bmp for the side panel, wizard-small-NNN.bmp for the header) at 100%
         /// and 200% size. Used by build.bat, so no image file is kept in the repository.
         /// </summary>
         public static void WriteBuildArt(string folder)
         {
             Directory.CreateDirectory(folder);
-            WriteIcon(Path.Combine(folder, "calamity.ico"));
+            WriteIcon(Path.Combine(folder, "zodiark.ico"));
             foreach (int percent in new[] { 100, 200 })
             {
                 float k = percent / 100f;
@@ -290,7 +290,7 @@ namespace CalamityLauncher
                 Color light = Color.FromArgb(246, 234, 200);
                 Color deep = Color.FromArgb(196, 160, 82);
 
-                DrawCentred(g, "CALAMITY", serif, 21 * k, 2.5f * k, width, height * 0.62f + 2 * k, light, deep);
+                DrawCentred(g, "ZODIARK", serif, 21 * k, 2.5f * k, width, height * 0.62f + 2 * k, light, deep);
                 DrawCentred(g, "LAUNCHER", serif, 10 * k, 5 * k, width, height * 0.62f + 32 * k, Theme.GoldLight, Theme.Gold);
 
                 RectangleF badge = new RectangleF((width - 38 * k) / 2f, height * 0.62f + 56 * k, 38 * k, 22 * k);
@@ -336,7 +336,7 @@ namespace CalamityLauncher
 
         /// <summary>
         /// Writes the README banner (docs/banner.png, 1280 x 320): the icon, the wordmark with the 1.0
-        /// badge, and the sky with the moon and falling star. Run "CalamityLauncher.exe --makebanner
+        /// badge, and the sky with the moon and falling star. Run "ZodiarkLauncher.exe --makebanner
         /// docs\banner.png" again whenever the colours, icon or wordmark change.
         /// </summary>
         public static void WriteReadmeBanner(string path)
@@ -365,7 +365,7 @@ namespace CalamityLauncher
                         Color light = Color.FromArgb(246, 234, 200);
                         Color deep = Color.FromArgb(196, 160, 82);
                         float left = 286;
-                        float width = DrawSpacedText(g, "CALAMITY", serif, 78, new PointF(left, 62), 10, light, deep);
+                        float width = DrawSpacedText(g, "ZODIARK", serif, 78, new PointF(left, 62), 10, light, deep);
                         DrawSpacedText(g, "LAUNCHER", serif, 25, new PointF(left + 4, 156), 17, Theme.GoldLight, Theme.Gold);
 
                         RectangleF badge = new RectangleF(left + width + 24, 96, 78, 44);
@@ -489,7 +489,7 @@ namespace CalamityLauncher
             Color light = Color.FromArgb(246, 234, 200);
             Color deep = Color.FromArgb(196, 160, 82);
             float left = 28 * scale;
-            float width = Art.DrawSpacedText(g, "CALAMITY", serif, 44 * scale, new PointF(left, 26 * scale), 6 * scale, light, deep);
+            float width = Art.DrawSpacedText(g, "ZODIARK", serif, 44 * scale, new PointF(left, 26 * scale), 6 * scale, light, deep);
             Art.DrawSpacedText(g, "LAUNCHER", serif, 14 * scale, new PointF(left + 2 * scale, 80 * scale), 9.5f * scale, Theme.GoldLight, Theme.Gold);
 
             // The 1.0 badge, beside the wordmark.

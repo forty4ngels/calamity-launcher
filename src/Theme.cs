@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     /// <summary>The launcher's dark look: colours and helpers that style the stock controls.</summary>
     internal static class Theme

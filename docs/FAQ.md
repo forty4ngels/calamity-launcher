@@ -1,8 +1,8 @@
 # Troubleshooting and FAQ
 
-Answers to the problems Calamity Launcher users run into most often, with what causes each one and how to fix it. For a one-line list of every error message, see [Troubleshooting](../README.md#troubleshooting) in the README.
+Answers to the problems Zodiark Launcher users run into most often, with what causes each one and how to fix it. For a one-line list of every error message, see [Troubleshooting](../README.md#troubleshooting) in the README.
 
-This guide describes version 1.1.1, the newest version on the [Releases page](https://github.com/forty4ngels/calamity-launcher/releases/latest), published on 24 December 2026. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
+The Zodiark Launcher was called Calamity Launcher up to version 1.1.1. This guide describes version 1.2.0, which is in preparation; the newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest) is 1.1.1, still under the old name. In 1.1.1 the names below read `CalamityLauncher` instead of `ZodiarkLauncher`; everything else is the same. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
 
 > [!NOTE]
 > **In short:** most problems are a game folder the launcher can't find, patch files that are incomplete, a server that is not reachable from your PC, or a PC with many CPU cores. Each has a fix below. None of them damage your game: the launcher checks first and changes nothing when something is wrong.
@@ -59,7 +59,7 @@ A size that matches is not yet proof that a file is undamaged: during the update
 - **Over the internet**, ask the server's owner whether they offer an `https://` login page. If you go ahead anyway, use a password you use nowhere else.
 - **Answered No by mistake?** Nothing was sent. Press **Play** again and answer **Yes**.
 
-The launcher keeps the list of servers you said yes to in its settings file, `%APPDATA%\CalamityLauncher\settings.xml`. The password itself is never written to disk.
+The launcher keeps the list of servers you said yes to in its settings file, `%APPDATA%\ZodiarkLauncher\settings.xml`. The password itself is never written to disk.
 
 ## The game closes right after I log in
 
@@ -69,7 +69,7 @@ The launcher keeps the list of servers you said yes to in its settings file, `%A
 
 **What to do:** open **Advanced settings** and tick **Limit the game to ... CPU cores**. The launcher ticks it by itself on PCs with 16 or more logical cores, and the default of 8 cores costs the game nothing.
 
-**Still closing on a PC with 32 or more logical cores?** Update the launcher to 1.1.1 or later from the [Releases page](https://github.com/forty4ngels/calamity-launcher/releases/latest). The client asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which undid the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory before the game runs, so the limit holds. The game file on disk is not changed.
+**Still closing on a PC with 32 or more logical cores?** Update the launcher to 1.1.1 or later from the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). The client asks Windows for every CPU as soon as it starts. On PCs with 32 or more logical cores Windows allows that, which undid the limit, so the game could still close now and then. Since 1.1.1 the launcher skips that one request in the game's memory before the game runs, so the limit holds. The game file on disk is not changed.
 
 To check the limit is working, open Task Manager while the game runs, go to **Details**, right-click `ffxivgame.exe` and choose **Set affinity**: only the number of cores you chose should be ticked.
 
@@ -88,13 +88,13 @@ To check the limit is working, open Task Manager while the game runs, go to **De
 2. Set it in the copy in the server's `Data` folder, not only in the copy next to the Lobby Server program. Building the server copies the `Data` file over the other one, so a value set only there is lost at the next rebuild.
 3. Restart the Lobby Server.
 
-Players don't change anything in the launcher. Their **Server address** stays the address they were given. The Meteor Server fork's setup guide covers this in its section "Letting someone else connect".
+Players don't change anything in the launcher. Their **Server address** stays the address they were given. The Zodiark Server's setup guide covers this in its section "Letting someone else connect".
 
 ## Which ports and firewall rules are needed?
 
 **On a player's PC:** nothing to open. The launcher and the game only make outgoing connections.
 
-**On the server's PC**, for players outside it, these must be reachable (the Meteor Server fork's default ports):
+**On the server's PC**, for players outside it, these must be reachable (the Zodiark Server's default ports):
 
 | Part | Port (TCP) | Open to other players? |
 |---|---|---|
@@ -131,7 +131,7 @@ Only when you press **Update**, and then only with the official patches. Startin
 Yes:
 
 ```powershell
-.\CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
+.\ZodiarkLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
 ```
 
 It prepares the game exactly as for a real start, including the core-limit fix (since 1.1.1), checks that everything arrived, and ends the game before it runs. The result is written to `result.txt`.
@@ -140,4 +140,7 @@ It prepares the game exactly as for a real start, including the core-limit fix (
 The files are not signed. Choose **More info**, then **Run anyway**. From 1.1.1 on, the release notes list the SHA-256 of each file.
 
 **Where are my settings?**
-In `%APPDATA%\CalamityLauncher\settings.xml`. Uninstalling the launcher keeps them. Delete that file to start over.
+In `%APPDATA%\ZodiarkLauncher\settings.xml`. Uninstalling the launcher keeps them. Delete that file to start over. If you also have the folder `%APPDATA%\CalamityLauncher` from an older version, delete that too, or the launcher copies the old settings from it again.
+
+**What happened to the Calamity Launcher?**
+It is the same program under a new name, to avoid a conflict with an earlier FFXIV 1.23b server emulator called SeventhUmbral. Run the new installer to upgrade: it replaces the old program and its shortcuts, and the first start takes over your settings. If you use `CalamityLauncher.exe` without the installer, download `ZodiarkLauncher.exe` and delete the old file yourself. A taskbar pin of the old launcher has to be made again.

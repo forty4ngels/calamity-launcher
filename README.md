@@ -1,17 +1,18 @@
-<p align="center"><img src="docs/banner.png" alt="Calamity Launcher" width="100%"></p>
+<p align="center"><img src="docs/banner.png" alt="Zodiark Launcher" width="100%"></p>
 
-# Calamity Launcher
+# Zodiark Launcher
 
 **A small Windows launcher that updates FINAL FANTASY XIV 1.0 to version 1.23b and starts it on a private server.**
 
-Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Server fork · [Server Panel](https://github.com/forty4ngels/seventh-umbral-manager)
+Part of the FFXIV 1.0 restoration project: **Zodiark Launcher** · Zodiark Server · [Zodiark Manager](https://github.com/forty4ngels/zodiark-manager)
 
 **At a glance**
 
 - **What it is:** A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server.
 - **Who it's for:** Players joining such a server. Server owners can point their players here.
 - **Start here:** [Quick start](#quick-start), seven steps from an installed game to playing.
-- **Version:** 1.1.1 (tag `v1.1.1`), published on 24 December 2026 on the [Releases page](https://github.com/forty4ngels/calamity-launcher/releases/latest). See [Changes](#changes).
+- **Version:** 1.2.0, in preparation. The newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest) is 1.1.1, still under the old name. See [Changes](#changes).
+- **Formerly:** Calamity Launcher, up to version 1.1.1. Same program, new name ([why](#120-in-preparation)).
 - **Requirements:** Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)).
 - **License:** [MIT](#license)
 
@@ -46,7 +47,7 @@ The launcher does two things:
 You need three things: the game installed from your disc, the patch files, and the address of the server you want to join.
 
 1. **Install the game** from your disc by running `ffxivsetup.exe`, if you have not already. A copy of the disc's files is not an installation: the launcher needs the installed folder. A fresh installation only contains `ffxivboot.exe`, `ffxivconfig.exe` and `ffxivupdater.exe`; that is normal. `ffxivgame.exe` is added by the first patch.
-2. **Get the launcher:** from the Releases page, either run the installer `CalamitySetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `CalamityLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see [Build](#build) below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
+2. **Get the launcher:** from the Releases page, either run the installer `ZodiarkLauncherSetup-<version>.exe`, which adds a Start Menu shortcut and an uninstaller, or download `ZodiarkLauncher.exe` on its own, a single file you can put anywhere. You can also build both yourself (see [Build](#build) below). If Windows SmartScreen warns about an unknown publisher, choose **More info** and then **Run anyway**.
 3. **Start the launcher** and check **Game folder**. If the game was installed with its own setup program, the launcher finds the folder itself (since 1.1.1). Otherwise press **Browse...** and pick `ffxivboot.exe` or `ffxivgame.exe` in your installation.
 4. **Update the game.** If the line under the game folder says the game needs updating, press **Update...**, choose your patch files (the zip file as you downloaded it, or the folder you unpacked it to) and press **Update**. This takes from a few minutes on an SSD to about half an hour on a slow disk, and needs about 8 GB of free disk space. When it says the game is at version 1.23b, close the window.
 5. **Enter the server address** the server's owner gave you. The login page fills itself in.
@@ -71,15 +72,15 @@ No Visual Studio is needed:
 .\build.bat
 ```
 
-This creates `bin\CalamityLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code. The one image kept in the repository is the README banner, `docs/banner.png`, which the launcher also draws: after a change to the colours, icon or wordmark, run `bin\CalamityLauncher.exe --makebanner docs\banner.png` and commit the new file.
+This creates `bin\ZodiarkLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code. The one image kept in the repository is the README banner, `docs/banner.png`, which the launcher also draws: after a change to the colours, icon or wordmark, run `bin\ZodiarkLauncher.exe --makebanner docs\banner.png` and commit the new file.
 
-If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (free; `winget install JRSoftware.InnoSetup`), `build.bat` also builds the installer, `bin\CalamitySetup-<version>.exe`, from `installer\CalamityLauncher.iss`. Without Inno Setup the installer step is skipped and the launcher is built as usual.
+If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (free; `winget install JRSoftware.InnoSetup`), `build.bat` also builds the installer, `bin\ZodiarkLauncherSetup-<version>.exe`, from `installer\ZodiarkLauncher.iss`. Without Inno Setup the installer step is skipped and the launcher is built as usual.
 
 ## The installer
 
-`CalamitySetup-<version>.exe` installs the launcher for your Windows user only, into `%LOCALAPPDATA%\Programs\Calamity Launcher`, without an administrator prompt. Before the wizard opens it asks whether to install for you only or for all users; all users needs administrator rights and installs into Program Files. It adds a Start Menu shortcut, optionally a desktop shortcut, and an entry under **Settings > Apps** to uninstall it. Running a newer installer updates the existing installation in place.
+`ZodiarkLauncherSetup-<version>.exe` installs the launcher for your Windows user only, into `%LOCALAPPDATA%\Programs\Zodiark Launcher`, without an administrator prompt. Before the wizard opens it asks whether to install for you only or for all users; all users needs administrator rights and installs into Program Files. It adds a Start Menu shortcut, optionally a desktop shortcut, and an entry under **Settings > Apps** to uninstall it. Running a newer installer updates the existing installation in place. That includes an installation of the Calamity Launcher (1.1.0 or 1.1.1): it stays in its folder, and its shortcuts and program file are replaced by the new ones.
 
-Uninstalling removes the launcher and its shortcuts. Your settings in `%APPDATA%\CalamityLauncher` are kept, so a reinstall remembers them; delete that folder by hand to remove them too. A `banner.png` you put in the install folder is also left behind.
+Uninstalling removes the launcher and its shortcuts. Your settings in `%APPDATA%\ZodiarkLauncher` are kept, so a reinstall remembers them; delete that folder by hand to remove them too, and `%APPDATA%\CalamityLauncher` if you have it from an older version. A `banner.png` you put in the install folder is also left behind.
 
 The installer does not change what the launcher needs at run time: updating a game installed under `C:\Program Files (x86)` still needs **Run as administrator**.
 
@@ -93,11 +94,11 @@ The installer does not change what the launcher needs at run time: updating a ga
   - **Limit the game to N CPU cores:** see below.
 - **Play:** signs in, starts the game and closes the launcher.
 
-Settings are saved in `%APPDATA%\CalamityLauncher\settings.xml`. The password is never saved.
+Settings are saved in `%APPDATA%\ZodiarkLauncher\settings.xml`. The password is never saved. If you used the Calamity Launcher before, the first start copies its settings (and a `banner.png` of your own) from `%APPDATA%\CalamityLauncher`; the old folder is left as it is.
 
 ### Your own banner image
 
-The banner at the top of the window (night sky, red moon, "Calamity Launcher" and a 1.0 badge) is original artwork drawn by the launcher. To show an image of your own instead, put a file named `banner.png` next to `CalamityLauncher.exe` or in `%APPDATA%\CalamityLauncher`. It is fitted inside the banner over the night sky, keeping its proportions; a PNG with a transparent background looks best (about 520 x 140 pixels or larger). Remove the file to get the standard banner back. The launcher never ships or downloads such an image.
+The banner at the top of the window (night sky, red moon, "Zodiark Launcher" and a 1.0 badge) is original artwork drawn by the launcher. To show an image of your own instead, put a file named `banner.png` next to `ZodiarkLauncher.exe` or in `%APPDATA%\ZodiarkLauncher`. It is fitted inside the banner over the night sky, keeping its proportions; a PNG with a transparent background looks best (about 520 x 140 pixels or larger). Remove the file to get the standard banner back. The launcher never ships or downloads such an image.
 
 ## Updating the game
 
@@ -115,7 +116,7 @@ If the game is installed under `C:\Program Files (x86)`, Windows only allows cha
 To check a set of patch files without touching any game:
 
 ```powershell
-.\CalamityLauncher.exe --checkpatches "C:\path\to\patches-or-zip" result.txt
+.\ZodiarkLauncher.exe --checkpatches "C:\path\to\patches-or-zip" result.txt
 ```
 
 This reads all 52 patches and verifies everything in them. The result is written to `result.txt`.
@@ -165,7 +166,7 @@ For the causes and step-by-step fixes of the most common problems (game folder n
 To test a game folder without starting the game:
 
 ```powershell
-.\CalamityLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
+.\ZodiarkLauncher.exe --checkgame "C:\path\to\FINAL FANTASY XIV" result.txt
 ```
 
 This prepares the client exactly as for a real start, confirms the values arrived, and ends the process before it runs. The result is written to `result.txt`.
@@ -173,7 +174,16 @@ This prepares the client exactly as for a real start, confirms the values arrive
 ## Changes
 
 > [!NOTE]
-> **In short:** 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
+> **In short:** 1.2.0 gives the launcher its new name, Zodiark Launcher. 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
+
+### 1.2.0 (in preparation)
+
+- **The launcher is now called Zodiark Launcher.** It was the Calamity Launcher up to 1.1.1. The project is renamed to avoid a conflict with an earlier FFXIV 1.23b server emulator that is already called [SeventhUmbral](https://github.com/jpd002/SeventhUmbral); all four parts of the project now share one name. Signing in, updating and starting the game work as before.
+  - New names: the window, the program file `ZodiarkLauncher.exe`, the installer `ZodiarkLauncherSetup-<version>.exe`, the shortcuts, and the folder a new installation goes into. The repository moved to `forty4ngels/zodiark-launcher`; the old address forwards.
+  - The installer upgrades an installed Calamity Launcher in place and removes its shortcuts and program file.
+  - On its first start the launcher copies the settings from `%APPDATA%\CalamityLauncher` and never changes or deletes the old folder.
+  - Entries below this one keep the old name.
+- Tested (24 December 2026): build and self-test (now 15 checks); an upgrade from 1.1.1 with a desktop shortcut, also while the old launcher was running; the upgraded launcher's self-test; uninstall, which left only the user's own `banner.png`; a new installation; the first start with existing settings; `--checkgame` with the real client; `--checkpatches` with all 52 patches. The installer tests used silent runs of a copy with its own test id. Not yet tested: signing in and playing with 1.2.0, an upgrade through the wizard's pages, an upgrade from 1.1.0, and an installation for all users.
 
 ### 1.1.1 (24 December 2026)
 
@@ -215,6 +225,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 
 - **The installer is not code-signed,** so Windows SmartScreen may warn about an unknown publisher when you run it. Choose **More info** and then **Run anyway**. Only a code-signing certificate removes this warning.
 - **Some parts stay in the light Windows style:** the arrows of the CPU core box, message boxes, and the file and folder pickers. On Windows 10 before version 2004 the title bar stays light too.
+- **A taskbar pin of the Calamity Launcher stops working after the upgrade to 1.2.0,** because the program file has a new name. Unpin it and pin the Zodiark Launcher instead. The same goes for a shortcut you made yourself.
 - **No patch download.** The launcher only applies patch files you already have; it does not download them, and the original online patcher is not set up by the server guide.
 - **Server address is limited to 19 characters.** The client has room for no more. Use the IP address if the host name is longer.
 - **Plain HTTP login.** The bundled Meteor login pages are HTTP unless the server owner puts them behind HTTPS (see [Security notes](#security-notes)).

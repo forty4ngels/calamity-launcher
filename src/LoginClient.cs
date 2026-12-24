@@ -4,7 +4,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     internal sealed class LoginException : Exception
     {
@@ -60,7 +60,7 @@ namespace CalamityLauncher
                 using (TimeoutWebClient client = new TimeoutWebClient())
                 {
                     client.Encoding = Encoding.UTF8;
-                    client.Headers[HttpRequestHeader.UserAgent] = "CalamityLauncher";
+                    client.Headers[HttpRequestHeader.UserAgent] = "ZodiarkLauncher";
                     NameValueCollection form = new NameValueCollection();
                     form["username"] = username;
                     form["password"] = password;

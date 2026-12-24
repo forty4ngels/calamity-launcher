@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     /// <summary>
     /// Brings an installed client up to version 1.23b with the official patch files the user
@@ -226,7 +226,7 @@ namespace CalamityLauncher
 
         private static void CheckWritable(string gameFolder)
         {
-            string probe = Path.Combine(gameFolder, "calamity-write-test.tmp");
+            string probe = Path.Combine(gameFolder, "zodiark-write-test.tmp");
             try
             {
                 File.WriteAllText(probe, "");

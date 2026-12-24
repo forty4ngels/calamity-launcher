@@ -5,7 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     /// <summary>Updates the game folder to 1.23b from the user's own patch files.</summary>
     internal sealed class UpdateForm : Form

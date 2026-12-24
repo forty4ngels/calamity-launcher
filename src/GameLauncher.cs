@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     internal sealed class LaunchException : Exception
     {

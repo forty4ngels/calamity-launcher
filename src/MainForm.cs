@@ -5,7 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     internal sealed class MainForm : Form
     {
@@ -38,7 +38,7 @@ namespace CalamityLauncher
         {
             this.settings = settings;
 
-            Text = "Calamity Launcher";
+            Text = "Zodiark Launcher";
             Font = SystemFonts.MessageBoxFont;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;

@@ -4,13 +4,13 @@ using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Calamity Launcher")]
+[assembly: AssemblyTitle("Zodiark Launcher")]
 [assembly: AssemblyDescription("Launcher for FINAL FANTASY XIV 1.23b private servers")]
-[assembly: AssemblyProduct("Calamity Launcher")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyProduct("Zodiark Launcher")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     internal static class Program
     {
@@ -121,6 +121,8 @@ namespace CalamityLauncher
                 && LoginClient.PlainHttpServer("https://example.org/login.php") == null
                 && LoginClient.PlainHttpServer("not an address") == null);
 
+            ok &= Check(report, "Settings of the old name are taken over once, and the old files stay", TakeOverWorks());
+
             if (reportPath != null) File.WriteAllText(reportPath, report.ToString());
             return ok ? 0 : 1;
         }
@@ -161,7 +163,7 @@ namespace CalamityLauncher
                 {
                     bool checkOnly = gameFolder == null;
                     System.Collections.Generic.List<GameUpdater.Step> steps = checkOnly ? GameUpdater.FullPlan() : GameUpdater.Plan(gameFolder);
-                    int files = GameUpdater.Run(gameFolder ?? "C:\\calamity-check-only", source, steps, checkOnly, null, null);
+                    int files = GameUpdater.Run(gameFolder ?? "C:\\zodiark-check-only", source, steps, checkOnly, null, null);
                     result = "PASS  " + steps.Count + " patches " + (checkOnly ? "verified" : "applied") + ", " + files + " files " + (checkOnly ? "checked." : "written.");
                 }
             }
@@ -172,6 +174,40 @@ namespace CalamityLauncher
             }
             if (reportPath != null) File.WriteAllText(reportPath, result + Environment.NewLine);
             return code;
+        }
+
+        /// <summary>Tries Settings.TakeOver in a temporary folder; the real settings are not touched.</summary>
+        private static bool TakeOverWorks()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "zodiark-selftest-" + Guid.NewGuid().ToString("N"));
+            string oldFolder = Path.Combine(root, "old"), newFolder = Path.Combine(root, "new");
+            string oldFile = Path.Combine(oldFolder, "settings.xml"), newFile = Path.Combine(newFolder, "settings.xml");
+            try
+            {
+                Settings.TakeOver(oldFolder, newFolder);
+                bool nothingToTake = !Directory.Exists(newFolder);
+
+                Directory.CreateDirectory(oldFolder);
+                File.WriteAllText(oldFile, "first");
+                File.WriteAllText(Path.Combine(oldFolder, "banner.png"), "picture");
+                Settings.TakeOver(oldFolder, newFolder);
+                bool taken = File.ReadAllText(newFile) == "first" && File.ReadAllText(Path.Combine(newFolder, "banner.png")) == "picture"
+                    && File.ReadAllText(oldFile) == "first";
+
+                // Once there are settings under the new name, the old ones are never looked at again.
+                File.WriteAllText(oldFile, "second");
+                File.Delete(Path.Combine(newFolder, "banner.png"));
+                Settings.TakeOver(oldFolder, newFolder);
+                return nothingToTake && taken && File.ReadAllText(newFile) == "first" && !File.Exists(Path.Combine(newFolder, "banner.png"));
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            finally
+            {
+                try { if (Directory.Exists(root)) Directory.Delete(root, true); } catch (Exception) { }
+            }
         }
 
         private static bool PatchPathRefused(string path)

@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace CalamityLauncher
+namespace ZodiarkLauncher
 {
     internal sealed class PatchException : Exception
     {
@@ -35,7 +35,10 @@ namespace CalamityLauncher
     /// </summary>
     internal static class ZiPatch
     {
-        public const string TempSuffix = ".calamity-new";
+        public const string TempSuffix = ".zodiark-new";
+
+        /// <summary>The same up to 1.1.1; a leftover of an interrupted update is removed when the file is written again.</summary>
+        private const string OldTempSuffix = ".calamity-new";
 
         public sealed class Result
         {
@@ -135,7 +138,11 @@ namespace CalamityLauncher
                     throw new PatchException("Unknown compression in the patch for " + relativePath + ". The patch file may be damaged.");
 
                 string tempPath = path + TempSuffix;
-                if (!checkOnly) Directory.CreateDirectory(Path.GetDirectoryName(path));
+                if (!checkOnly)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    File.Delete(path + OldTempSuffix);
+                }
 
                 byte[] actualHash;
                 long actualSize;
