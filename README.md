@@ -119,7 +119,7 @@ To check a set of patch files without touching any game:
 .\ZodiarkLauncher.exe --checkpatches "C:\path\to\patches-or-zip" result.txt
 ```
 
-This reads all 52 patches and verifies everything in them. The result is written to `result.txt`.
+This reads all 52 patches (about 6 GB) and verifies everything in them. The prompt comes back at once and nothing is shown meanwhile; `result.txt` appears when the check has finished, with `PASS`, or `FAIL` and the reason.
 
 ### Limit the game to N CPU cores
 
@@ -129,7 +129,7 @@ The client itself asks Windows for every CPU as soon as it starts. On PCs with 3
 
 ## What the launcher does when you press Play
 
-1. It sends your username and password to the server's login page (an HTTP form post) and reads the session id from the answer. Both kinds of Meteor login page are understood: `login.php` (answers with `ffxiv://login_success?sessionId=...`) and `login/index.php` (answers with an `<x-sqexauth>` tag).
+1. It sends your username and password to the server's login page (an HTTP form post) and reads the session id from the answer. Both kinds of Meteor login page are understood: `login.php` (answers with `ffxiv://login_success?sessionId=...`) and `login/index.php` (answers with an `<x-sqexauth>` tag). **Create an account on this server** opens `create_user.php` in the same folder as the login page. Meteor ships that file beside `login.php` only; with `login/index.php`, ask the server's owner where to sign up.
 2. It starts `ffxivgame.exe` from your game folder in a suspended state, with the launch argument the client expects (session id, language and region, encrypted with Blowfish).
 3. While the game is suspended it sets two values **in the memory of the running game**: the lobby server address (the client only knows `lobby01.ffxiv.com`) and the clock value used for the lobby handshake. It first checks that both places contain what the 1.23b client has there, and refuses any other file.
 4. If the CPU core limit is ticked, it applies the limit and skips the client's own request for every CPU (a 2-byte jump in memory, made only when the 15 bytes there are exactly what 1.23b has), then lets the game run.
@@ -150,9 +150,10 @@ For the causes and step-by-step fixes of the most common problems (game folder n
 |---|---|
 | "The game is not in this folder." / "Choose the folder the game is installed in." | Press **Browse...** and pick `ffxivgame.exe` or `ffxivboot.exe` in your game folder ([more](docs/FAQ.md#the-launcher-cant-find-my-game-folder)). |
 | "Could not reach the login page" | The server's web server is not running, the address is wrong, or a firewall blocks it. Open the login page address in a browser to check. |
+| "The login page answered with an error (HTTP ...)" | The web server runs, but refused the request or didn't find the page. 403: it allows only its own PC, so tell the server's owner. 404: the login page address is wrong. |
 | "Incorrect username." / "Incorrect password." | These come from the server. Create the account first if you have none. |
 | "The page answered, but it did not return a session id" | The address is not the server's login page. |
-| "This ffxivgame.exe is not the 1.23b client" | The game folder holds another version. Nothing was changed. Update the game first. |
+| "This ffxivgame.exe is not the 1.23b client" | The version file says 1.23b, but `ffxivgame.exe` is another build or was modified. Nothing was changed. Put the original 1.23b `ffxivgame.exe` back, or install the game again and update it. With `--checkgame` it can also mean that the game isn't updated yet. |
 | "Patch files have the wrong size" | Those files are incomplete or not the official patch files. Get them again; nothing was changed. |
 | "Patch files are missing from the patch location" | The folder or zip does not hold all the patches that are still needed. The message names them. |
 | "... does not match its checksum" during an update | That patch file is damaged. Get it again, then press **Update**; the update continues where it stopped. |
