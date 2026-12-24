@@ -65,6 +65,21 @@ namespace ZodiarkLauncher
             box.Cursor = Cursors.Hand;
         }
 
+        /// <summary>
+        /// How much larger than at 100% Windows shows text. Fonts follow it by themselves; every size
+        /// given in pixels goes through Px, or the text would outgrow its boxes on a large screen.
+        /// </summary>
+        internal static float Scale = ScreenScale();
+
+        private static float ScreenScale()
+        {
+            using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) return Math.Max(1f, g.DpiX / 96f);
+        }
+
+        public static int Px(int size) { return (int)Math.Round(size * Scale); }
+        public static Size Px(Size size) { return new Size(Px(size.Width), Px(size.Height)); }
+        public static Padding Px(Padding p) { return new Padding(Px(p.Left), Px(p.Top), Px(p.Right), Px(p.Bottom)); }
+
         public static void StyleNumber(NumericUpDown box)
         {
             box.BackColor = FieldBack;

@@ -77,3 +77,27 @@ function UpgradesOldName: Boolean;
 begin
   Result := FileExists(ExpandConstant('{app}\CalamityLauncher.exe'));
 end;
+
+{ Uninstalling while the launcher is open would leave its program file behind, without an entry to remove it. }
+function ProgramIsOpen: Boolean;
+var
+  Exe: String;
+  F: TFileStream;
+begin
+  Result := False;
+  Exe := ExpandConstant('{app}\ZodiarkLauncher.exe');
+  if not FileExists(Exe) then exit;
+  try
+    F := TFileStream.Create(Exe, fmOpenReadWrite or fmShareDenyNone);
+    F.Free;
+  except
+    Result := True;
+  end;
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while Result and ProgramIsOpen do
+    Result := SuppressibleMsgBox('Zodiark Launcher is still open. Close it, then choose Retry.', mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
+end;

@@ -21,14 +21,17 @@ rem again with that icon.
 if errorlevel 1 goto failed
 if exist obj\zodiark.ico del obj\zodiark.ico
 start "" /wait obj\iconmaker.exe --makeart obj
+if not "%errorlevel%"=="0" goto failed
 if not exist obj\zodiark.ico goto failed
 
 "%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /warnaserror+ /out:bin\ZodiarkLauncher.exe /win32manifest:src\app.manifest /win32icon:obj\zodiark.ico %REFS% src\*.cs
 if errorlevel 1 goto failed
 
+rem Not "if errorlevel 1": a program that crashes ends with a negative number.
+if exist bin\selftest.txt del bin\selftest.txt
 start "" /wait bin\ZodiarkLauncher.exe --selftest bin\selftest.txt
-if errorlevel 1 (
-  type bin\selftest.txt
+if not "%errorlevel%"=="0" (
+  if exist bin\selftest.txt type bin\selftest.txt
   echo SELF-TEST FAILED
   exit /b 1
 )

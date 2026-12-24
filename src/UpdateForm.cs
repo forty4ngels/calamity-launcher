@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
@@ -44,8 +43,8 @@ namespace ZodiarkLauncher
             table.ColumnCount = 3;
             table.AutoSize = true;
             table.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            table.Padding = new Padding(18, 16, 18, 12);
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 360));
+            table.Padding = Theme.Px(new Padding(18, 16, 18, 12));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.Px(360)));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
@@ -54,14 +53,14 @@ namespace ZodiarkLauncher
                 + "version 1.23b. Choose the folder that holds the patch files (D....patch, subfolders are searched) "
                 + "or the zip file that contains them. The launcher does not download patches.";
             intro.AutoSize = true;
-            intro.MaximumSize = new Size(560, 0);
+            intro.MaximumSize = Theme.Px(new Size(560, 0));
             intro.Margin = new Padding(3, 0, 3, 10);
             intro.ForeColor = Theme.Caption;
             table.Controls.Add(intro, 0, 0);
             table.SetColumnSpan(intro, 3);
 
             versionLabel.AutoSize = true;
-            versionLabel.MaximumSize = new Size(560, 0);
+            versionLabel.MaximumSize = Theme.Px(new Size(560, 0));
             versionLabel.Margin = new Padding(3, 0, 3, 10);
             table.Controls.Add(versionLabel, 0, 1);
             table.SetColumnSpan(versionLabel, 3);
@@ -91,14 +90,15 @@ namespace ZodiarkLauncher
 
             progressBar.Dock = DockStyle.Fill;
             progressBar.Maximum = 1000;
-            progressBar.Height = 12;
+            progressBar.Height = Theme.Px(12);
             progressBar.Margin = new Padding(3, 14, 3, 6);
             table.Controls.Add(progressBar, 0, 4);
             table.SetColumnSpan(progressBar, 3);
 
             statusLabel.AutoSize = true;
-            statusLabel.MaximumSize = new Size(560, 0);
-            statusLabel.MinimumSize = new Size(560, 34);
+            statusLabel.UseMnemonic = false;
+            statusLabel.MaximumSize = Theme.Px(new Size(560, 0));
+            statusLabel.MinimumSize = Theme.Px(new Size(560, 34));
             table.Controls.Add(statusLabel, 0, 5);
             table.SetColumnSpan(statusLabel, 3);
 
@@ -108,12 +108,12 @@ namespace ZodiarkLauncher
             buttons.Dock = DockStyle.Fill;
             closeButton.Text = "Close";
             closeButton.AutoSize = true;
-            closeButton.MinimumSize = new Size(90, 32);
+            closeButton.MinimumSize = Theme.Px(new Size(90, 32));
             Theme.StyleButton(closeButton);
             closeButton.Click += delegate { CloseOrCancel(); };
             startButton.Text = "Update";
             startButton.Font = new Font(Font.FontFamily, Font.Size + 1, FontStyle.Bold);
-            startButton.Size = new Size(110, 32);
+            startButton.Size = Theme.Px(new Size(110, 32));
             startButton.Click += delegate { Start(); };
             buttons.Controls.Add(closeButton);
             buttons.Controls.Add(startButton);
@@ -153,6 +153,11 @@ namespace ZodiarkLauncher
                 {
                     versionLabel.Text = "Installed version: " + game + " (1.23b). The game is up to date.";
                     startButton.Enabled = false;
+                }
+                else if (game == GameUpdater.LatestGameVersion && GameLauncher.FindGameExe(gameFolder) == null)
+                {
+                    versionLabel.Text = "Installed version: " + game + " (1.23b), but " + GameLauncher.GameExeName + " is missing. The last patch puts it back.";
+                    startButton.Enabled = true;
                 }
                 else
                 {
@@ -204,9 +209,10 @@ namespace ZodiarkLauncher
                 SetStatus("Choose the folder or zip file that holds your patch files.", true);
                 return;
             }
-            if (System.Diagnostics.Process.GetProcessesByName("ffxivgame").Length > 0)
+            foreach (string program in new[] { "ffxivgame", "ffxivboot", "ffxivconfig", "ffxivlogin", "ffxivupdater" })
             {
-                SetStatus("The game is running. Close it before updating.", true);
+                if (System.Diagnostics.Process.GetProcessesByName(program).Length == 0) continue;
+                SetStatus("A program of the game is running (" + program + ".exe). Close it before updating.", true);
                 return;
             }
 
@@ -236,16 +242,15 @@ namespace ZodiarkLauncher
             if (answer == DialogResult.Yes && worker.IsBusy)
             {
                 worker.CancelAsync();
-                SetStatus("Stopping after the current file...", false);
+                SetStatus("Stopping...", false);
             }
         }
 
         private void DoUpdate(object sender, DoWorkEventArgs e)
         {
-            using (PatchSource source = new PatchSource((string)e.Argument))
+            using (PatchSource source = new PatchSource((string)e.Argument, delegate { return worker.CancellationPending; }))
             {
-                List<GameUpdater.Step> steps = GameUpdater.Plan(gameFolder);
-                e.Result = GameUpdater.Run(gameFolder, source, steps, false, delegate(GameUpdater.Progress p)
+                e.Result = GameUpdater.Update(gameFolder, source, delegate(GameUpdater.Progress p)
                 {
                     int permille = p.BytesTotal == 0 ? 1000 : (int)(p.BytesDone * 1000 / p.BytesTotal);
                     // Only cross to the window when something visible changed.
@@ -253,7 +258,7 @@ namespace ZodiarkLauncher
                     {
                         lastPercent = permille;
                         lastFile = p.FileName;
-                        string text = p.FileName == null ? "" : "Applying " + p.FileName + " (" + (p.StepIndex + 1) + " of " + p.StepCount + ")";
+                        string text = p.FileName == null ? "" : (p.Checking ? "Checking " : "Applying ") + p.FileName + " (" + (p.StepIndex + 1) + " of " + p.StepCount + ")";
                         worker.ReportProgress(permille, text);
                     }
                 }, delegate { return worker.CancellationPending; });
@@ -288,7 +293,7 @@ namespace ZodiarkLauncher
             }
             else if (e.Error is UnauthorizedAccessException)
             {
-                SetStatus("Windows did not allow a game file to be changed. Run the launcher as administrator and update again. (" + e.Error.Message + ")", true);
+                SetStatus("Windows did not allow a game file to be changed. Close all programs of the game; if none is open, run the launcher as administrator. Then update again. (" + e.Error.Message + ")", true);
             }
             else if (e.Error is IOException)
             {

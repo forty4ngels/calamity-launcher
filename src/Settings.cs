@@ -45,16 +45,19 @@ namespace ZodiarkLauncher
             string oldFile = Path.Combine(oldFolder, "settings.xml"), newFile = Path.Combine(newFolder, "settings.xml");
             if (File.Exists(newFile) || !Directory.Exists(oldFolder)) return;
 
+            // The settings first: a picture that cannot be copied must not cost them.
+            if (File.Exists(oldFile))
+            {
+                Directory.CreateDirectory(newFolder);
+                File.Copy(oldFile, newFile);
+                File.SetAttributes(newFile, FileAttributes.Normal);
+            }
+
             string oldBanner = Path.Combine(oldFolder, "banner.png"), newBanner = Path.Combine(newFolder, "banner.png");
             if (File.Exists(oldBanner) && !File.Exists(newBanner))
             {
                 Directory.CreateDirectory(newFolder);
                 File.Copy(oldBanner, newBanner);
-            }
-            if (File.Exists(oldFile))
-            {
-                Directory.CreateDirectory(newFolder);
-                File.Copy(oldFile, newFile);
             }
         }
 
@@ -87,7 +90,9 @@ namespace ZodiarkLauncher
             }
             catch (Exception)
             {
-                // A damaged settings file is not worth stopping for: start with the defaults.
+                // A damaged settings file is not worth stopping for: start with the defaults, and keep
+                // the damaged one beside it, because the next save replaces it.
+                try { File.Copy(FilePath, FilePath + ".bak", true); } catch (Exception) { }
             }
             return new Settings();
         }
@@ -96,15 +101,32 @@ namespace ZodiarkLauncher
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                using (FileStream stream = File.Create(FilePath))
-                {
-                    new XmlSerializer(typeof(Settings)).Serialize(stream, this);
-                }
+                SaveTo(FilePath);
             }
             catch (Exception)
             {
                 // Not being able to remember the settings must not stop the game from starting.
+            }
+        }
+
+        /// <summary>Writes beside the old file and swaps, so an interrupted save never leaves half a file.</summary>
+        internal void SaveTo(string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            string tempPath = path + ".tmp";
+            using (FileStream stream = File.Create(tempPath))
+            {
+                new XmlSerializer(typeof(Settings)).Serialize(stream, this);
+                stream.Flush(true);
+            }
+            if (File.Exists(path))
+            {
+                File.SetAttributes(path, FileAttributes.Normal);
+                File.Replace(tempPath, path, null);
+            }
+            else
+            {
+                File.Move(tempPath, path);
             }
         }
     }

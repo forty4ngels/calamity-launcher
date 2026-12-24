@@ -7,8 +7,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Zodiark Launcher")]
 [assembly: AssemblyDescription("Launcher for FINAL FANTASY XIV 1.23b private servers")]
 [assembly: AssemblyProduct("Zodiark Launcher")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 namespace ZodiarkLauncher
 {
@@ -52,6 +52,9 @@ namespace ZodiarkLauncher
                 return RunPatches(args[1], args[2], args.Length >= 4 ? args[3] : null);
             }
 
+            // An unknown switch, or one without what it needs, must not open the window.
+            if (args.Length >= 1 && args[0].StartsWith("--")) return 2;
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm(Settings.Load()));
@@ -73,7 +76,7 @@ namespace ZodiarkLauncher
             const string session = "0123456789abcdef0123456789abcdef0123456789abcdef01234567";
             const uint tick = 0x12345678;
             string argument = GameLauncher.BuildArgument(session, tick);
-            bool framed = argument.StartsWith("sqex0002") && argument.EndsWith("!////");
+            bool framed = argument.StartsWith("sqex0002") && argument.EndsWith("G////");
             string decoded = "";
             if (framed)
             {
@@ -84,6 +87,22 @@ namespace ZodiarkLauncher
             }
             ok &= Check(report, "Launch argument round trip",
                 decoded == " T =305419896 /LANG =en-us /REGION =2 /SERVER_UTC =1356916742 /SESSION_ID =" + session);
+
+            const string checks = "fX1pGtdS5CAP4_VL";
+            bool checksRight = true;
+            for (uint i = 0; i < 16; i++)
+            {
+                checksRight &= GameLauncher.BuildArgument(session, i << 16).EndsWith(checks[(int)i] + "////")
+                    && GameLauncher.BuildArgument(session, 0xABC0FFFFu + (i << 16)).EndsWith(checks[(int)i] + "////");
+            }
+            ok &= Check(report, "Launch argument says which key was used", checksRight);
+
+            ok &= Check(report, "Server addresses the game cannot use are refused before the sign-in",
+                GameLauncher.ServerAddressProblem("127.0.0.1") == null && GameLauncher.ServerAddressProblem("my_server-1.example") == null
+                && GameLauncher.ServerAddressProblem("1234567890123456789") == null && GameLauncher.ServerAddressProblem("12345678901234567890") != null
+                && GameLauncher.ServerAddressProblem("127.0.0.1:8080") != null && GameLauncher.ServerAddressProblem("http://10.0.0.1") != null
+                && GameLauncher.ServerAddressProblem("m\u00FCller.de") != null && GameLauncher.ServerAddressProblem("a b") != null
+                && GameLauncher.ServerAddressProblem("") != null);
 
             ok &= Check(report, "Session id from redirect script",
                 LoginClient.ExtractSessionId("<script>window.location=\"ffxiv://login_success?sessionId=" + session + "\";</script>") == session);
@@ -123,8 +142,22 @@ namespace ZodiarkLauncher
 
             ok &= Check(report, "Settings of the old name are taken over once, and the old files stay", TakeOverWorks());
 
-            if (reportPath != null) File.WriteAllText(reportPath, report.ToString());
-            return ok ? 0 : 1;
+            Func<string, bool, bool> check = delegate(string name, bool passed) { return Check(report, name, passed); };
+            ok &= FileTests.Run("Settings are saved over a read-only file, whole or not at all", FileTests.SettingsAreSaved, check);
+            ok &= FileTests.Run("A locked banner.png does not cost the old settings", FileTests.LockedPictureCostsNoSettings, check);
+            ok &= FileTests.Run("A sound patch is applied", FileTests.SoundPatch, check);
+            ok &= FileTests.Run("A patch with any one bit wrong is refused and changes nothing", FileTests.DamagedPatch, check);
+            ok &= FileTests.Run("A patch cannot leave the game folder or take a full folder along", FileTests.HostilePatch, check);
+            ok &= FileTests.Run("All patches are checked before the first is applied", FileTests.AllCheckedFirst, check);
+            ok &= FileTests.Run("A missing game program is put back; a version after 1.23b is refused", FileTests.MissingGameProgram, check);
+            ok &= FileTests.Run("Only one launcher updates a game folder at a time", FileTests.OneUpdateAtATime, check);
+            ok &= FileTests.Run("A zip with a name Windows does not allow is refused in words", FileTests.BadNameInZip, check);
+            ok &= FileTests.Run("Of several copies of a patch the one of the right size is used", FileTests.BestCopyIsUsed, check);
+            ok &= Check(report, "Redirects are followed only to the same server", FileTests.Redirects());
+            ok &= FileTests.Run("The password goes to no other address", FileTests.PasswordStaysWithTheServer, check);
+            ok &= FileTests.Run("Trouble on the server is named, and no page holds the sign-in up", FileTests.ServerTroubleIsNamed, check);
+
+            return Report(reportPath, report.ToString(), ok ? 0 : 1);
         }
 
         /// <summary>
@@ -145,8 +178,7 @@ namespace ZodiarkLauncher
                 result = "FAIL  " + e.Message;
                 code = 1;
             }
-            if (reportPath != null) File.WriteAllText(reportPath, result + Environment.NewLine);
-            return code;
+            return Report(reportPath, result + Environment.NewLine, code);
         }
 
         /// <summary>
@@ -162,9 +194,10 @@ namespace ZodiarkLauncher
                 using (PatchSource source = new PatchSource(location))
                 {
                     bool checkOnly = gameFolder == null;
-                    System.Collections.Generic.List<GameUpdater.Step> steps = checkOnly ? GameUpdater.FullPlan() : GameUpdater.Plan(gameFolder);
-                    int files = GameUpdater.Run(gameFolder ?? "C:\\zodiark-check-only", source, steps, checkOnly, null, null);
-                    result = "PASS  " + steps.Count + " patches " + (checkOnly ? "verified" : "applied") + ", " + files + " files " + (checkOnly ? "checked." : "written.");
+                    int count = (checkOnly ? GameUpdater.FullPlan() : GameUpdater.Plan(gameFolder)).Count;
+                    int files = checkOnly ? GameUpdater.Run("C:\\zodiark-check-only", source, GameUpdater.FullPlan(), true, null, null)
+                        : GameUpdater.Update(gameFolder, source, null, null);
+                    result = "PASS  " + count + " patches " + (checkOnly ? "verified" : "applied") + ", " + files + " files " + (checkOnly ? "checked." : "written.");
                 }
             }
             catch (Exception e)
@@ -172,8 +205,7 @@ namespace ZodiarkLauncher
                 result = "FAIL  " + e.Message;
                 code = 1;
             }
-            if (reportPath != null) File.WriteAllText(reportPath, result + Environment.NewLine);
-            return code;
+            return Report(reportPath, result + Environment.NewLine, code);
         }
 
         /// <summary>Tries Settings.TakeOver in a temporary folder; the real settings are not touched.</summary>
@@ -208,6 +240,15 @@ namespace ZodiarkLauncher
             {
                 try { if (Directory.Exists(root)) Directory.Delete(root, true); } catch (Exception) { }
             }
+        }
+
+        /// <summary>Writes the result file; exit code 3 when the check itself passed but the file could not be written.</summary>
+        private static int Report(string path, string text, int code)
+        {
+            if (path == null) return code;
+            try { File.WriteAllText(path, text); }
+            catch (Exception) { return code == 0 ? 3 : code; }
+            return code;
         }
 
         private static bool PatchPathRefused(string path)

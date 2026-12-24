@@ -152,7 +152,33 @@ namespace ZodiarkLauncher
             new Blowfish(Encoding.ASCII.GetBytes(key)).EncipherLittleEndian(data);
 
             string encoded = Convert.ToBase64String(data).Replace('+', '-').Replace('/', '_');
-            return "sqex0002" + encoded + "!////";
+            return "sqex0002" + encoded + KeyCheck[(int)((tickCount >> 16) & 15)] + "////";
+        }
+
+        // The client makes the key from its own tick count, and the key changes every 65.5 seconds. This
+        // character tells it which key was used: when it does not fit the current one, the client takes the
+        // key before. The table is the client's own. (With "!" it never looks back, and a start that
+        // crossed a change of the key ended without a word.)
+        private const string KeyCheck = "fX1pGtdS5CAP4_VL";
+
+        /// <summary>
+        /// What is wrong with a server address, or null when the client can use it: a host name or an
+        /// IPv4 address of at most 19 characters, without http:// and without a port.
+        /// </summary>
+        public static string ServerAddressProblem(string address)
+        {
+            if (string.IsNullOrEmpty(address)) return "Enter the server address.";
+            foreach (char c in address)
+            {
+                bool allowed = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_';
+                if (!allowed)
+                    return c == ':' || c == '/'
+                        ? "Enter the server address without http:// and without a port. A login page of its own goes under Advanced settings."
+                        : "The server address contains a character that is not allowed.";
+            }
+            if (address.Length > MaxLobbyHostLength)
+                return "The server address is too long: the game takes at most " + MaxLobbyHostLength + " characters. Use the server's IP address instead.";
+            return null;
         }
 
         /// <summary>
@@ -174,15 +200,12 @@ namespace ZodiarkLauncher
             if (exe == null) throw new LaunchException(GameExeName + " was not found in the game folder.");
             string workingDirectory = Path.GetDirectoryName(exe);
 
-            if (string.IsNullOrEmpty(lobbyHost) || lobbyHost.Length > MaxLobbyHostLength)
-                throw new LaunchException("The server address must be 1 to " + MaxLobbyHostLength + " characters long. Use an IP address if the host name is longer.");
-            foreach (char c in lobbyHost)
-            {
-                if (c <= ' ' || c > '~') throw new LaunchException("The server address contains a character that is not allowed.");
-            }
+            string problem = ServerAddressProblem(lobbyHost);
+            if (problem != null) throw new LaunchException(problem);
             if (sessionId == null || sessionId.Length != 56) throw new LaunchException("The session id is not valid.");
 
-            string commandLine = exe + " " + BuildArgument(sessionId, unchecked((uint)Environment.TickCount));
+            // In quotes: the client looks for its argument after the first space, so a folder name must not get in the way.
+            string commandLine = "\"" + exe + "\" " + BuildArgument(sessionId, unchecked((uint)Environment.TickCount));
 
             STARTUPINFO startup = new STARTUPINFO();
             startup.cb = Marshal.SizeOf(typeof(STARTUPINFO));
@@ -192,7 +215,9 @@ namespace ZodiarkLauncher
                 int error = Marshal.GetLastWin32Error();
                 if (error == ERROR_ELEVATION_REQUIRED)
                     throw new LaunchException("Windows wants administrator rights to start the game. Start the launcher with \"Run as administrator\".");
-                throw new LaunchException("Could not start the game: " + new Win32Exception(error).Message);
+                if (error == ERROR_BAD_EXE_FORMAT)
+                    throw new LaunchException(GameExeName + " is damaged: Windows cannot start it. Put the original 1.23b file back.");
+                throw new LaunchException("Could not start the game: " + new Win32Exception(error).Message.Replace("%1", GameExeName));
             }
 
             try
@@ -333,6 +358,7 @@ namespace ZodiarkLauncher
 
         private const uint CREATE_SUSPENDED = 0x00000004;
         private const uint PAGE_EXECUTE_READWRITE = 0x40;
+        private const int ERROR_BAD_EXE_FORMAT = 193;
         private const int ERROR_ELEVATION_REQUIRED = 740;
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

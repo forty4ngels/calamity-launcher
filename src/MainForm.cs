@@ -9,7 +9,7 @@ namespace ZodiarkLauncher
 {
     internal sealed class MainForm : Form
     {
-        private const int FieldWidth = 340;
+        private readonly int FieldWidth = Theme.Px(340);
 
         private readonly Settings settings;
 
@@ -58,7 +58,7 @@ namespace ZodiarkLauncher
             Banner banner = new Banner();
             banner.Dock = DockStyle.Fill;
             banner.Margin = Padding.Empty;
-            banner.Height = 150;
+            banner.Height = Theme.Px(150);
             outer.Controls.Add(banner, 0, 0);
 
             TableLayoutPanel table = new TableLayoutPanel();
@@ -66,7 +66,7 @@ namespace ZodiarkLauncher
             table.AutoSize = true;
             table.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             table.Margin = Padding.Empty;
-            table.Padding = new Padding(22, 16, 22, 8);
+            table.Padding = Theme.Px(new Padding(22, 16, 22, 8));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, FieldWidth));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -124,7 +124,7 @@ namespace ZodiarkLauncher
             Theme.StyleCheckBox(limitBox);
             coreBox.Minimum = 1;
             coreBox.Maximum = GameLauncher.CoreLimitThreshold - 1;
-            coreBox.Width = 48;
+            coreBox.Width = Theme.Px(48);
             Theme.StyleNumber(coreBox);
             Label coreLabel = new Label();
             coreLabel.Text = "CPU cores (this PC has " + Environment.ProcessorCount + ")";
@@ -140,7 +140,7 @@ namespace ZodiarkLauncher
             Label limitHelp = new Label();
             limitHelp.Text = "The 1.23b client closes itself at login when it can use 16 or more logical cores.";
             limitHelp.AutoSize = true;
-            limitHelp.MaximumSize = new Size(FieldWidth + 80, 0);
+            limitHelp.MaximumSize = new Size(FieldWidth + Theme.Px(80), 0);
             limitHelp.ForeColor = Theme.Muted;
             limitHelp.Margin = new Padding(1, 2, 3, 6);
             table.Controls.Add(limitHelp, 1, row);
@@ -157,7 +157,7 @@ namespace ZodiarkLauncher
             footer.AutoSize = true;
             footer.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             footer.Margin = Padding.Empty;
-            footer.Padding = new Padding(22, 12, 22, 14);
+            footer.Padding = Theme.Px(new Padding(22, 12, 22, 14));
             footer.BackColor = Theme.Footer;
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -167,6 +167,7 @@ namespace ZodiarkLauncher
             };
 
             statusLabel.AutoSize = true;
+            statusLabel.UseMnemonic = false;
             statusLabel.MaximumSize = new Size(FieldWidth, 0);
             statusLabel.Anchor = AnchorStyles.Left;
             statusLabel.Margin = new Padding(0, 3, 12, 3);
@@ -176,7 +177,7 @@ namespace ZodiarkLauncher
             playButton.ShowPlayIcon = true;
             playButton.LetterSpacing = 0.22f;
             playButton.Font = new Font(Font.FontFamily, Font.Size + 3, FontStyle.Bold);
-            playButton.Size = new Size(160, 44);
+            playButton.Size = Theme.Px(new Size(160, 44));
             playButton.Margin = Padding.Empty;
             playButton.Anchor = AnchorStyles.Right;
             playButton.Click += delegate { StartLogin(); };
@@ -190,7 +191,6 @@ namespace ZodiarkLauncher
 
             // Fill in the remembered values.
             serverBox.Text = settings.ServerAddress;
-            serverBox.MaxLength = GameLauncher.MaxLobbyHostLength;
             loginUrlIsAutomatic = string.IsNullOrWhiteSpace(settings.LoginUrl);
             SetLoginUrl(loginUrlIsAutomatic ? Settings.DefaultLoginUrl(settings.ServerAddress) : settings.LoginUrl);
             userBox.Text = settings.Username;
@@ -284,13 +284,16 @@ namespace ZodiarkLauncher
             return "";
         }
 
+        /// <summary>The chosen folder; a path copied in Explorer ("Copy as path") comes in quotes.</summary>
+        private string GameFolder { get { return folderBox.Text.Trim().Trim('"').Trim(); } }
+
         private void BrowseForGame()
         {
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
                 dialog.Title = "Select ffxivgame.exe or ffxivboot.exe in your FINAL FANTASY XIV folder";
                 dialog.Filter = "FINAL FANTASY XIV|" + GameLauncher.GameExeName + ";" + GameLauncher.BootExeName;
-                if (Directory.Exists(folderBox.Text)) dialog.InitialDirectory = folderBox.Text;
+                if (Directory.Exists(GameFolder)) dialog.InitialDirectory = GameFolder;
                 if (dialog.ShowDialog(this) == DialogResult.OK) folderBox.Text = Path.GetDirectoryName(dialog.FileName);
             }
         }
@@ -298,7 +301,7 @@ namespace ZodiarkLauncher
         /// <summary>Shows which version the chosen game folder holds and whether it needs patching.</summary>
         private void ShowGameVersion()
         {
-            string folder = folderBox.Text.Trim();
+            string folder = GameFolder;
             if (!GameLauncher.IsGameFolder(folder))
             {
                 versionLabel.ForeColor = Theme.Muted;
@@ -313,6 +316,18 @@ namespace ZodiarkLauncher
                 versionLabel.Text = "Version " + version + " (1.23b), ready to play";
                 updateButton.Visible = false;
             }
+            else if (GameUpdater.IsNewer(version))
+            {
+                versionLabel.ForeColor = Theme.Bad;
+                versionLabel.Text = "Version " + version + " is newer than 1.23b. The launcher cannot use it.";
+                updateButton.Visible = false;
+            }
+            else if (version == GameUpdater.LatestGameVersion)
+            {
+                versionLabel.ForeColor = Theme.Bad;
+                versionLabel.Text = GameLauncher.GameExeName + " is missing. Press Update to put it back.";
+                updateButton.Visible = true;
+            }
             else
             {
                 versionLabel.ForeColor = Theme.Bad;
@@ -324,7 +339,7 @@ namespace ZodiarkLauncher
 
         private void OpenUpdate()
         {
-            string folder = folderBox.Text.Trim();
+            string folder = GameFolder;
             if (!GameLauncher.IsGameFolder(folder)) return;
             using (UpdateForm form = new UpdateForm(folder, settings))
             {
@@ -367,10 +382,12 @@ namespace ZodiarkLauncher
             request.LoginUrl = loginUrlBox.Text.Trim();
             request.Username = userBox.Text.Trim();
             request.Password = passwordBox.Text;
-            request.GameFolder = folderBox.Text.Trim();
+            request.GameFolder = GameFolder;
             request.CoreLimit = limitBox.Checked ? (int)coreBox.Value : 0;
 
-            if (request.Server.Length == 0) { ShowStatus("Enter the server address.", true); serverBox.Focus(); return; }
+            // Checked before the sign-in: the password must not go out for an address the game cannot use.
+            string problem = GameLauncher.ServerAddressProblem(request.Server);
+            if (problem != null) { ShowStatus(problem, true); serverBox.Focus(); return; }
             if (request.Username.Length == 0) { ShowStatus("Enter your username.", true); userBox.Focus(); return; }
             if (request.Password.Length == 0) { ShowStatus("Enter your password.", true); passwordBox.Focus(); return; }
             if (!GameLauncher.IsGameFolder(request.GameFolder))
@@ -382,7 +399,7 @@ namespace ZodiarkLauncher
 
             if (!GameUpdater.IsUpToDate(request.GameFolder))
             {
-                ShowStatus("The game must be updated to 1.23b first. Press Update.", true);
+                ShowStatus(updateButton.Visible ? "The game must be updated to 1.23b first. Press Update." : "This game is not version 1.23b.", true);
                 updateButton.Focus();
                 return;
             }
@@ -434,6 +451,9 @@ namespace ZodiarkLauncher
         {
             Request request = (Request)e.Argument;
             string sessionId = LoginClient.Login(request.LoginUrl, request.Username, request.Password);
+            // From here on, closing the window must not end the program halfway: that would leave a suspended,
+            // invisible game process behind. The thread pool takes the flag back afterwards.
+            System.Threading.Thread.CurrentThread.IsBackground = false;
             GameLauncher.Launch(request.GameFolder, request.Server, sessionId, request.CoreLimit);
         }
 

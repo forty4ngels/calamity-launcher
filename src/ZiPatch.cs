@@ -28,22 +28,30 @@ namespace ZodiarkLauncher
     ///   is always carried whole. Items without data describe older versions of the file, except
     ///   mode 'D' with an empty new SHA-1, which removes the file.
     ///
-    /// Every block is checked against its CRC-32, and every file written against the SHA-1 and size
-    /// the patch gives for it. A file is
-    /// written beside the old one and swapped in only after it passed, so a damaged patch never
-    /// leaves a half-written game file behind.
+    /// Every block is checked against its CRC-32, and every file against the SHA-1 and size the
+    /// patch gives for it. A block is carried out only after its CRC-32 was right: a damaged name
+    /// must not delete or overwrite something else. A file is written to one temporary file in the
+    /// game folder and swapped in at that point, so a damaged patch never leaves a half-written game
+    /// file or a stray folder behind.
+    ///
+    /// DELD removes a folder only when it is empty. The official patches always delete every file
+    /// in a folder first, so nothing is left out by that, and no patch can take a full folder along.
     /// </summary>
     internal static class ZiPatch
     {
-        public const string TempSuffix = ".zodiark-new";
+        private const string TempName = "zodiark-update.tmp";
+        private const string TooLong = "A block in the patch file is longer than it says. The patch file is damaged.";
 
-        /// <summary>The same up to 1.1.1; a leftover of an interrupted update is removed when the file is written again.</summary>
-        private const string OldTempSuffix = ".calamity-new";
+        /// <summary>Endings of the temporary files up to 1.2.0; a leftover of an interrupted update is removed when the file is written again.</summary>
+        private static readonly string[] OldTempSuffixes = { ".calamity-new", ".zodiark-new" };
 
         public sealed class Result
         {
             public int FilesWritten;
             public int FilesDeleted;
+
+            /// <summary>The files written in the game folder (empty with checkOnly).</summary>
+            public readonly System.Collections.Generic.List<string> Paths = new System.Collections.Generic.List<string>();
         }
 
         /// <summary>
@@ -67,46 +75,95 @@ namespace ZodiarkLauncher
 
                 reader.BeginChecksum();
                 string block = Encoding.ASCII.GetString(reader.ReadBytes(4));
-                long end = reader.Position + size;
+                reader.Limit = reader.Position + size;
 
-                switch (block)
+                string newFolder = null, oldFolder = null;
+                FileChange file = null;
+                try
                 {
-                    case "FHDR":
-                    case "APLY":
-                    case "APFS":
-                        break;
-                    case "ADIR":
+                    switch (block)
                     {
-                        string path = Resolve(gameFolder, reader.ReadPath());
-                        if (!checkOnly) Directory.CreateDirectory(path);
-                        break;
+                        case "FHDR":
+                        case "APLY":
+                        case "APFS":
+                            break;
+                        case "ADIR":
+                            newFolder = Resolve(gameFolder, reader.ReadPath());
+                            break;
+                        case "DELD":
+                            oldFolder = Resolve(gameFolder, reader.ReadPath());
+                            break;
+                        case "ETRY":
+                            file = new FileChange();
+                            ReadFile(reader, gameFolder, checkOnly, file, result);
+                            break;
+                        default:
+                            throw new PatchException("The patch file contains an unknown block. It may be damaged.");
                     }
-                    case "DELD":
-                    {
-                        string path = Resolve(gameFolder, reader.ReadPath());
-                        if (!checkOnly && Directory.Exists(path)) Directory.Delete(path, true);
-                        break;
-                    }
-                    case "ETRY":
-                        ApplyFile(reader, gameFolder, checkOnly, result);
-                        break;
-                    default:
-                        throw new PatchException("The patch file contains an unknown block. It may be damaged.");
-                }
 
-                if (reader.Position > end) throw new PatchException("A block in the patch file is longer than it says. The patch file is damaged.");
-                reader.Skip(end - reader.Position);
-                uint actual = reader.EndChecksum();
-                if (reader.ReadUInt32() != actual) throw new PatchException("A block in the patch file does not match its checksum. The patch file is damaged.");
+                    reader.Skip(reader.Limit - reader.Position);
+                    reader.Limit = long.MaxValue;
+                    uint actual = reader.EndChecksum();
+                    if (reader.ReadUInt32() != actual) throw new PatchException("A block in the patch file does not match its checksum. The patch file is damaged.");
+
+                    // Only now is the block known to be sound; nothing before this line changes a game file.
+                    if (!checkOnly)
+                    {
+                        if (newFolder != null) Directory.CreateDirectory(newFolder);
+                        if (oldFolder != null) RemoveEmptyFolder(oldFolder);
+                        if (file != null) CarryOut(file, result);
+                    }
+                }
+                catch
+                {
+                    if (file != null) DeleteQuietly(file.TempPath);
+                    throw;
+                }
             }
             reader.Flush();
             return result;
         }
 
-        private static void ApplyFile(CountingReader reader, string gameFolder, bool checkOnly, Result result)
+        /// <summary>What an ETRY block does to its file, kept until the block has been checked.</summary>
+        private sealed class FileChange
+        {
+            public string Path;
+            public string TempPath;     // the new content, already written and checked; null when there is none
+            public bool Delete;
+        }
+
+        private static void CarryOut(FileChange file, Result result)
+        {
+            if (file.TempPath != null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(file.Path));
+                Replace(file.TempPath, file.Path);
+                foreach (string suffix in OldTempSuffixes) DeleteQuietly(file.Path + suffix);
+                result.Paths.Add(file.Path);
+            }
+            if (file.Delete && File.Exists(file.Path))
+            {
+                File.SetAttributes(file.Path, FileAttributes.Normal);
+                File.Delete(file.Path);
+            }
+        }
+
+        private static void RemoveEmptyFolder(string path)
+        {
+            if (!Directory.Exists(path)) return;
+            using (System.Collections.Generic.IEnumerator<string> inside = Directory.EnumerateFileSystemEntries(path).GetEnumerator())
+            {
+                if (inside.MoveNext()) return;
+            }
+            new DirectoryInfo(path).Attributes = FileAttributes.Directory;      // a read-only folder cannot be deleted
+            Directory.Delete(path);
+        }
+
+        private static void ReadFile(CountingReader reader, string gameFolder, bool checkOnly, FileChange file, Result result)
         {
             string relativePath = reader.ReadPath();
             string path = Resolve(gameFolder, relativePath);
+            file.Path = path;
             uint items = reader.ReadUInt32();
 
             for (uint i = 0; i < items; i++)
@@ -124,11 +181,7 @@ namespace ZodiarkLauncher
                     // 'D' on the last item with no new content: the file is removed.
                     if (mode == (byte)'D' && i == items - 1 && IsZero(newHash))
                     {
-                        if (!checkOnly && File.Exists(path))
-                        {
-                            File.SetAttributes(path, FileAttributes.Normal);
-                            File.Delete(path);
-                        }
+                        file.Delete = true;
                         result.FilesDeleted++;
                     }
                     continue;
@@ -137,12 +190,10 @@ namespace ZodiarkLauncher
                 if (compression != (byte)'N' && compression != (byte)'Z')
                     throw new PatchException("Unknown compression in the patch for " + relativePath + ". The patch file may be damaged.");
 
-                string tempPath = path + TempSuffix;
-                if (!checkOnly)
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    File.Delete(path + OldTempSuffix);
-                }
+                if (storedSize > reader.Limit - reader.Position) throw new PatchException(TooLong);
+
+                string tempPath = Path.Combine(gameFolder, TempName);
+                if (!checkOnly) file.TempPath = tempPath;
 
                 byte[] actualHash;
                 long actualSize;
@@ -159,12 +210,12 @@ namespace ZodiarkLauncher
                             data.ReadByte();
                             using (DeflateStream inflate = new DeflateStream(data, CompressionMode.Decompress, true))
                             {
-                                actualSize = Copy(inflate, output, sha);
+                                actualSize = Copy(inflate, output, sha, newSize);
                             }
                         }
                         else
                         {
-                            actualSize = Copy(data, output, sha);
+                            actualSize = Copy(data, output, sha, newSize);
                         }
                         // Whatever the decompressor left unread still belongs to this item.
                         byte[] rest = new byte[4096];
@@ -175,30 +226,23 @@ namespace ZodiarkLauncher
                     }
 
                     if (actualSize != newSize || !Same(actualHash, newHash))
-                        throw new PatchException("The data for " + relativePath + " does not match its checksum. The patch file is damaged; nothing was changed for this file.");
-
-                    if (!checkOnly) Replace(tempPath, path);
+                        throw new PatchException("The data for " + relativePath + " does not match its checksum. The patch file is damaged.");
                 }
                 catch (InvalidDataException e)
                 {
-                    DeleteQuietly(checkOnly ? null : tempPath);
                     throw new PatchException("The data for " + relativePath + " could not be unpacked. The patch file is damaged.", e);
-                }
-                catch
-                {
-                    DeleteQuietly(checkOnly ? null : tempPath);
-                    throw;
                 }
                 result.FilesWritten++;
             }
         }
 
-        private static long Copy(Stream from, Stream to, HashAlgorithm hash)
+        /// <summary>Copies at most "expected" bytes and a little more: longer data is wrong and must not fill the disk.</summary>
+        private static long Copy(Stream from, Stream to, HashAlgorithm hash, long expected)
         {
             byte[] buffer = new byte[81920];
             long total = 0;
             int read;
-            while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
+            while (total <= expected && (read = from.Read(buffer, 0, buffer.Length)) > 0)
             {
                 hash.TransformBlock(buffer, 0, read, null, 0);
                 to.Write(buffer, 0, read);
@@ -250,7 +294,12 @@ namespace ZodiarkLauncher
         private static void DeleteQuietly(string path)
         {
             if (path == null) return;
-            try { if (File.Exists(path)) File.Delete(path); }
+            try
+            {
+                if (!File.Exists(path)) return;
+                File.SetAttributes(path, FileAttributes.Normal);
+                File.Delete(path);
+            }
             catch (Exception) { }
         }
 
@@ -268,7 +317,7 @@ namespace ZodiarkLauncher
             {
                 throw new PatchException("The patch names a file path that is not valid. The patch file may be damaged.");
             }
-            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || full.Length == root.Length)
                 throw new PatchException("The patch names a file outside the game folder. It was refused.");
             return full;
         }
@@ -298,6 +347,9 @@ namespace ZodiarkLauncher
             private static readonly uint[] CrcTable = BuildCrcTable();
 
             public long Position { get; private set; }
+
+            /// <summary>The position the current block ends at; reading past it means the block is damaged.</summary>
+            public long Limit = long.MaxValue;
 
             private static uint[] BuildCrcTable()
             {
@@ -353,6 +405,7 @@ namespace ZodiarkLauncher
 
             private void ReadExact(byte[] buffer, int count)
             {
+                if (count > Limit - Position) throw new PatchException(TooLong);
                 int done = 0;
                 while (done < count)
                 {
