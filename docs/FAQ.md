@@ -2,7 +2,7 @@
 
 Answers to the problems Zodiark Launcher users run into most often, with what causes each one and how to fix it. For a one-line list of every error message, see [Troubleshooting](../README.md#troubleshooting) in the README.
 
-The Zodiark Launcher was called Calamity Launcher up to version 1.1.1. This guide describes version 1.2.0, which is in preparation; the newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest) is 1.1.1, still under the old name. In 1.1.1 the names below read `CalamityLauncher` instead of `ZodiarkLauncher`; everything else is the same. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
+The Zodiark Launcher was called Calamity Launcher up to version 1.1.1. This guide describes version 1.2.0 of 24 December 2026, the newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). In 1.1.1 the names below read `CalamityLauncher` instead of `ZodiarkLauncher`; everything else is the same. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
 
 > [!NOTE]
 > **In short:** most problems are a game folder the launcher can't find, patch files that are incomplete, a server that is not reachable from your PC, or a PC with many CPU cores. Each has a fix below. None of them damage your game: the launcher checks first and changes nothing when something is wrong.
@@ -88,7 +88,7 @@ To check the limit is working, open Task Manager while the game runs, go to **De
 2. Set it in the copy in the server's `Data` folder, not only in the copy next to the Lobby Server program. Building the server copies the `Data` file over the other one, so a value set only there is lost at the next rebuild.
 3. Restart the Lobby Server.
 
-Players don't change anything in the launcher. Their **Server address** stays the address they were given. The Zodiark Server's setup guide covers this in its section "Letting someone else connect".
+Players don't change anything in the launcher. Their **Server address** stays the address they were given. For the Zodiark Server, whose repository is private for now, its setup guide covers this in the section "Letting someone else connect".
 
 ## Which ports and firewall rules are needed?
 

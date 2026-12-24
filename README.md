@@ -4,15 +4,15 @@
 
 **A small Windows launcher that updates FINAL FANTASY XIV 1.0 to version 1.23b and starts it on a private server.**
 
-Part of the FFXIV 1.0 restoration project: **Zodiark Launcher** · Zodiark Server · [Zodiark Manager](https://github.com/forty4ngels/zodiark-manager)
+Part of the FFXIV 1.0 restoration project: **Zodiark Launcher** · Zodiark Server (private for now) · [Zodiark Manager](https://github.com/forty4ngels/zodiark-manager)
 
 **At a glance**
 
 - **What it is:** A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server.
 - **Who it's for:** Players joining such a server. Server owners can point their players here.
 - **Start here:** [Quick start](#quick-start), seven steps from an installed game to playing.
-- **Version:** 1.2.0, in preparation. The newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest) is 1.1.1, still under the old name. See [Changes](#changes).
-- **Formerly:** Calamity Launcher, up to version 1.1.1. Same program, new name ([why](#120-in-preparation)).
+- **Version:** 1.2.0 (tag `v1.2.0`), 24 December 2026, on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). Signing in and playing with 1.2.0 has not been tried yet. See [Changes](#changes).
+- **Formerly:** Calamity Launcher, up to version 1.1.1. Same program, new name ([why](#120-24-december-2026)).
 - **Requirements:** Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)).
 - **License:** [MIT](#license)
 
@@ -176,16 +176,17 @@ This prepares the client exactly as for a real start, confirms the values arrive
 > [!NOTE]
 > **In short:** 1.2.0 gives the launcher its new name, Zodiark Launcher, and a new look in violet and silver. 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
 
-### 1.2.0 (in preparation)
+### 1.2.0 (24 December 2026)
 
-- **The launcher is now called Zodiark Launcher.** It was the Calamity Launcher up to 1.1.1. The project is renamed to avoid a conflict with an earlier FFXIV 1.23b server emulator that is already called [SeventhUmbral](https://github.com/jpd002/SeventhUmbral); all four parts of the project now share one name. Signing in, updating and starting the game work as before.
+- **The launcher is now called Zodiark Launcher.** It was the Calamity Launcher up to 1.1.1. The project is renamed to avoid a conflict with an earlier FFXIV 1.23b server emulator that is already called [SeventhUmbral](https://github.com/jpd002/SeventhUmbral); all four parts of the project now share one name. How it signs in, updates and starts the game has not changed.
   - New names: the window, the program file `ZodiarkLauncher.exe`, the installer `ZodiarkLauncherSetup-<version>.exe`, the shortcuts, and the folder a new installation goes into. The repository moved to `forty4ngels/zodiark-launcher`; the old address forwards.
   - The installer upgrades an installed Calamity Launcher in place and removes its shortcuts and program file.
   - On its first start the launcher copies the settings from `%APPDATA%\CalamityLauncher` and never changes or deletes the old folder.
   - Entries below this one keep the old name.
 - **New art, in violet and silver.** The project has an emblem of its own, drawn for it. It is the program's icon, and it stands in front of a dark moon at the top of the window and in the installer, in place of the red moon and the falling star. The buttons, the frame of the box you type in and the progress bar are silver instead of gold, links are violet, and the 1.0 badge is gone. As before, everything is drawn in code and nothing comes from the game.
 - The README banner is now only the emblem and the name, in one version for light pages and one for dark ones. `--makebanner` takes a folder and writes both.
-- Tested (24 December 2026): build and self-test (now 15 checks); an upgrade from 1.1.1 with a desktop shortcut, also while the old launcher was running; the upgraded launcher's self-test; uninstall, which left only the user's own `banner.png`; a new installation; the first start with existing settings; `--checkgame` with the real client; `--checkpatches` with all 52 patches (before the new art; the update code has not changed since). With the new art, the upgrade from 1.1.1, the uninstall and `--checkgame` were run again, and both windows, a `banner.png` of the user's own, all looks of the main button and the installer's first page were checked in pictures. The installer tests used silent runs of a copy with its own test id. Not yet tested: signing in and playing with 1.2.0, an upgrade through the wizard's pages, an upgrade from 1.1.0, and an installation for all users.
+- The installer also installs the FAQ and the README's banners (in the folder `docs`), so the links in the installed README work.
+- Tested (24 December 2026): build and self-test (now 15 checks); an upgrade from 1.1.1 with a desktop shortcut, also while the old launcher was running; the upgraded launcher's self-test; uninstall, which left only the user's own `banner.png`; a new installation; the first start with existing settings; `--checkgame` with the real client; `--checkpatches` with all 52 patches. With the new art, the upgrade from 1.1.1, the uninstall and `--checkgame` were run again, and both windows, a `banner.png` of the user's own, all looks of the main button and the installer's first page were checked in pictures. The installer tests were silent runs of a test copy with its own id; the published installer has not been run over a real installation yet. Also not yet tested: signing in and playing with 1.2.0 (the code that signs in and starts the game is the same as in 1.1.1, apart from the program's name), an upgrade through the wizard's pages, an upgrade from 1.1.0, and an installation for all users.
 
 ### 1.1.1 (24 December 2026)
 
