@@ -11,7 +11,7 @@ Part of the FFXIV 1.0 restoration project: **Zodiark Launcher** · Zodiark Serve
 - **What it is:** A launcher for FINAL FANTASY XIV 1.23b ("1.0") private servers that run Project Meteor or a compatible server.
 - **Who it's for:** Players joining such a server. Server owners can point their players here.
 - **Start here:** [Quick start](#quick-start), seven steps from an installed game to playing.
-- **Version:** 1.2.0 (tag `v1.2.0`), 24 December 2026, on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). Signing in and playing with 1.2.0 has not been tried yet. See [Changes](#changes).
+- **Version:** 1.2.1 (tag `v1.2.1`), 24 December 2026, on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). Signing in and playing with 1.2.1 has not been tried yet. See [Changes](#changes).
 - **Formerly:** Calamity Launcher, up to version 1.1.1. Same program, new name ([why](#120-24-december-2026)).
 - **Requirements:** Windows 10 or 11, the game installed from disc, the official patch files ([details](#requirements)).
 - **License:** [MIT](#license)
@@ -86,7 +86,7 @@ The installer does not change what the launcher needs at run time: updating a ga
 
 ## The main window
 
-- **Server address:** the host name or IP address of the server, for example `127.0.0.1` for a server on your own PC. At most 19 characters; use the IP address if the host name is longer.
+- **Server address:** the host name or IPv4 address of the server, for example `127.0.0.1` for a server on your own PC, without `http://` and without a port. At most 19 characters; use the IP address if the host name is longer.
 - **Username** and **Password:** your account on that server.
 - **Game folder:** the folder the game is installed in. On the first start the launcher looks for it: next to the launcher, then where the game's own setup program recorded it in Windows, then in the default `SquareEnix\FINAL FANTASY XIV` folders. The line below it shows the installed version (green when it is 1.23b and ready), and an **Update...** button when the game is not at 1.23b yet.
 - **Advanced settings:** a link that opens two settings most people never change. The link itself shows what they are set to.
@@ -94,7 +94,7 @@ The installer does not change what the launcher needs at run time: updating a ga
   - **Limit the game to N CPU cores:** see below.
 - **Play:** signs in, starts the game and closes the launcher.
 
-Settings are saved in `%APPDATA%\ZodiarkLauncher\settings.xml`. The password is never saved. If you used the Calamity Launcher before, the first start copies its settings (and a `banner.png` of your own) from `%APPDATA%\CalamityLauncher`; the old folder is left as it is.
+Settings are saved in `%APPDATA%\ZodiarkLauncher\settings.xml`. The password is never saved. If the settings file is damaged, the launcher starts with its defaults and keeps the damaged file as `settings.xml.bak`. If you used the Calamity Launcher before, the first start copies its settings (and a `banner.png` of your own) from `%APPDATA%\CalamityLauncher`; the old folder is left as it is.
 
 ### Your own banner image
 
@@ -107,9 +107,12 @@ The game records its version in two small text files in the game folder: `boot.v
 The launcher reads the two files, works out which patches are still needed, and applies them in order:
 
 - Before anything is changed it checks that every needed patch file is present and has exactly the size of the official file, so a truncated download or a wrong file is named before the update starts.
-- Every block of a patch is checked against its checksum, and every game file it writes is checked against the SHA-1 the patch states for it. A new file is written beside the old one and swapped in only after it passed, so a damaged patch stops the update without leaving a half-written file (one rare exception: [Known issues](#known-issues)).
-- After each patch the version file is updated. If the update is stopped or fails, press **Update** again and it continues from the last completed patch.
-- A patch only ever writes inside the game folder.
+- Every needed patch file is then read and checked completely, block by block and file by file, against the checksums inside it. If one is damaged, the launcher names it and changes nothing.
+- While applying, each block is carried out only after its checksum was right again. A new file is written to a temporary file and swapped in only after it passed.
+- The files of a patch are written through to the disk before its version is recorded. After each patch the version file is updated. If the update is stopped or fails, press **Update** again and it continues from the last completed patch.
+- A patch only ever writes inside the game folder, and a folder is removed only when it is empty (the official patches always empty it first).
+- Only one launcher at a time can update a game folder. Close all of the game's programs first, the configuration tool too.
+- If `ffxivgame.exe` is missing from a game at 1.23b, for example because a virus scanner took it, **Update** puts it back with the last patch.
 
 If the game is installed under `C:\Program Files (x86)`, Windows only allows changes there for an administrator: right-click the launcher, choose **Run as administrator**, and update again.
 
@@ -120,6 +123,8 @@ To check a set of patch files without touching any game:
 ```
 
 This reads all 52 patches (about 6 GB) and verifies everything in them. The prompt comes back at once and nothing is shown meanwhile; `result.txt` appears when the check has finished, with `PASS`, or `FAIL` and the reason.
+
+For scripts: the exit code is 0 for a pass, 1 for a fail, 2 for a switch the launcher doesn't know or that lacks something, and 3 when all went well but the result file could not be written.
 
 ### Limit the game to N CPU cores
 
@@ -141,6 +146,7 @@ Starting the game changes nothing on disk. Game files are only ever changed by t
 - Your password is sent to the login page you entered. With an `http://` address it travels unencrypted; that is fine for a server on your own PC or home network, but use a password you use nowhere else. A server reachable over the internet should offer `https://`.
 - The password is never written to disk.
 - Before the password is sent to an `http://` login page on another computer, the launcher asks once for that server, and remembers the answer **Yes** in its settings. Login pages on this PC (`localhost`, `127.0.0.1`) and `https://` pages are not asked about.
+- The password goes only to that login page. If the page redirects, the launcher follows it only on the same server, over the same connection or from `http://` to `https://`. For any other address it stops and shows you the new one.
 
 ## Troubleshooting
 
@@ -150,13 +156,19 @@ For the causes and step-by-step fixes of the most common problems (game folder n
 |---|---|
 | "The game is not in this folder." / "Choose the folder the game is installed in." | Press **Browse...** and pick `ffxivgame.exe` or `ffxivboot.exe` in your game folder ([more](docs/FAQ.md#the-launcher-cant-find-my-game-folder)). |
 | "Could not reach the login page" | The server's web server is not running, the address is wrong, or a firewall blocks it. Open the login page address in a browser to check. |
-| "The login page answered with an error (HTTP ...)" | The web server runs, but refused the request or didn't find the page. 403: it allows only its own PC, so tell the server's owner. 404: the login page address is wrong. |
+| "The login page answered with an error (HTTP ...)" | The web server runs, but refused the request or didn't find the page. 403: it probably allows only its own PC, so tell the server's owner. 404: the login page address is wrong. 500 and above: the server has a problem. |
+| "The server answered: Error while connecting to the database" | The web server runs, but its database doesn't. Tell the server's owner. |
+| "The login page has moved to ..." | The login page sent the launcher to another address, and your password was not sent there. If you trust that address, enter it as the login page under **Advanced settings**. |
+| "The server address is too long" / "Enter the server address without http:// and without a port" | The game takes only a name or an IPv4 address of at most 19 characters. |
 | "Incorrect username." / "Incorrect password." | These come from the server. Create the account first if you have none. |
 | "The page answered, but it did not return a session id" | The address is not the server's login page. |
 | "This ffxivgame.exe is not the 1.23b client" | The version file says 1.23b, but `ffxivgame.exe` is another build or was modified. Nothing was changed. Put the original 1.23b `ffxivgame.exe` back, or install the game again and update it. With `--checkgame` it can also mean that the game isn't updated yet. |
 | "Patch files have the wrong size" | Those files are incomplete or not the official patch files. Get them again; nothing was changed. |
 | "Patch files are missing from the patch location" | The folder or zip does not hold all the patches that are still needed. The message names them. |
-| "... does not match its checksum" during an update | That patch file is damaged. Get it again, then press **Update**; the update continues where it stopped. |
+| "... does not match its checksum" | The patch file named in the message is damaged. Get it again, then press **Update**. The files are checked before anything is changed. |
+| "Another launcher is already updating this game folder" | Wait until the other launcher has finished, or close it. |
+| "A program of the game is running" | Close the game, its configuration tool and its own launcher, then press **Update** again. |
+| "ffxivgame.exe is missing" / "ffxivgame.exe is damaged" | Missing: press **Update...** to put it back; if it disappears again, look at your virus scanner. Damaged: put the original 1.23b file back. |
 | "Windows does not allow changes in the game folder" | Run the launcher as administrator for the update. |
 | "Windows wants administrator rights" | Right-click the launcher and choose **Run as administrator**. |
 | The game starts, then says the lobby cannot be reached | The server's Lobby Server is not running or port 54994 is blocked. |
@@ -175,7 +187,21 @@ This prepares the client exactly as for a real start, confirms the values arrive
 ## Changes
 
 > [!NOTE]
-> **In short:** 1.2.0 gives the launcher its new name, Zodiark Launcher, and a new look in violet and silver. 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
+> **In short:** 1.2.1 fixes what an audit of the whole launcher found, first of all that a damaged patch file could harm the game folder, that a redirect could take the password to another server, and that a start could fail now and then. 1.2.0 gives the launcher its new name, Zodiark Launcher, and a new look in violet and silver. 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
+
+### 1.2.1 (24 December 2026)
+
+The whole launcher was audited in four parts, with a second check of every finding and a fresh review of the fixes.
+
+- **Updating: a damaged patch file can no longer harm the game folder.** Up to 1.2.0 a patch file of the right size, but damaged exactly in a file or folder name, could make the launcher delete or overwrite the wrong files before it stopped. Now every patch file an update needs is checked completely before anything is changed, each step is carried out only after its own checksum was right, and only empty folders are removed. The check adds roughly half a minute to two minutes to a full update. If an update with an older version ever stopped with a checksum message, install the game again and update it afresh to be sure.
+- **Signing in: the password stays with the login page you see.** A login page that redirected in one certain way (HTTP 307) made the launcher send name and password to the new address without asking, even to another server or over an unencrypted connection. Redirects are now followed only on the same server and never to a less safe connection; otherwise the launcher stops and shows the new address.
+- **Starting: a start no longer fails now and then without a message.** The game's launch argument depends on a clock that turns over every 65 seconds. If that happened just as the game started, the game closed at once; an estimated 0.2 to 2 of 100 starts. The launcher now gives the game the hint it needs for that case.
+- Updating, also: files are written through to the disk before the new version is recorded, in case the power fails; only one launcher at a time updates a folder; a missing `ffxivgame.exe` is put back; other running programs of the game are noticed; one unreadable subfolder no longer stops the search for patch files; of several copies of a patch the complete one is used.
+- Signing in, also: clear messages when the server refuses the PC or its database is down; a login page that never ends no longer holds the launcher up or fills the memory; the server address is checked before the password is sent, and a long one is no longer cut off silently.
+- Windows and settings: texts and buttons grow together on large screens (tried from 100 to 250 percent); a game folder pasted with quotes works; the settings file is replaced whole or not at all; closing the launcher during a start leaves no invisible game process behind.
+- Installer: uninstalling while the launcher is open now asks to close it first, instead of leaving the program file behind.
+- Build: a self-test that crashes now fails the build. The self-test has 30 checks.
+- Tested (24 December 2026): build and self-test; all 52 official patches give exactly the same game folder as with 1.2.0 (100,960 files and folders compared); an update ended by force 25 times while it was writing, then continued, matched one that ran through; a damaged copy of an official patch was refused with nothing changed; signing in at copies of both Meteor login pages (with a stand-in for the database) on an Apache server, also through its redirect of a folder; `--checkgame` with the real client; the hint for the start against the client's own code, for all 16 cases; the installer over 1.2.0, fresh, and its uninstall, also while the launcher was running. The installer tests were silent runs of a test copy with its own id; the published installer has not been run over a real installation yet. Not yet tested: signing in and playing with 1.2.1, a real power failure, a real high-resolution screen, clicking through the installer's pages, and an installation for all users.
 
 ### 1.2.0 (24 December 2026)
 
@@ -225,15 +251,16 @@ This prepares the client exactly as for a real start, confirms the values arrive
 ## Known issues
 
 > [!NOTE]
-> **In short:** Run `--checkpatches` before updating a game, because a damaged patch file can harm the game folder. Windows may warn about the unsigned installer, there is no patch download, server addresses are limited to 19 characters, and only the 1.23b client is accepted.
+> **In short:** Windows may warn about the unsigned installer, there is no patch download, server addresses are limited to 19 characters, and only the 1.23b client is accepted.
 
-- **A damaged patch file can harm the game folder (up to 1.2.0).** If a patch file has the right size but is damaged exactly in a file or folder name, the launcher can delete or overwrite the wrong files before it notices and stops. This is rare, and it only concerns updating; a game that is already at 1.23b is not affected. Until it is fixed, check your patch files before you update: run `--checkpatches` ([how](#updating-the-game)), which doesn't touch the game, and update only if `result.txt` says `PASS`. The next version will check every patch file completely before it changes anything.
+- **Nothing tells you when the game is already running.** The client allows only one copy of itself: a second start waits up to 10 seconds for the first one to end and then closes without a message.
 - **The installer is not code-signed,** so Windows SmartScreen may warn about an unknown publisher when you run it. Choose **More info** and then **Run anyway**. Only a code-signing certificate removes this warning.
 - **Some parts stay in the light Windows style:** the arrows of the CPU core box, message boxes, and the file and folder pickers. On Windows 10 before version 2004 the title bar stays light too.
 - **A taskbar pin of the Calamity Launcher stops working after the upgrade to 1.2.0,** because the program file has a new name. Unpin it and pin the Zodiark Launcher instead. The same goes for a shortcut you made yourself.
 - **No patch download.** The launcher only applies patch files you already have; it does not download them, and the original online patcher is not set up by the server guide.
 - **Server address is limited to 19 characters.** The client has room for no more. Use the IP address if the host name is longer.
 - **Plain HTTP login.** The bundled Meteor login pages are HTTP unless the server owner puts them behind HTTPS (see [Security notes](#security-notes)).
+- **A login page that accepts only TLS 1.3 cannot be reached** (tried on Windows 10). TLS 1.2 works, and nearly every web server offers it.
 - **Only the 1.23b `ffxivgame.exe` is accepted for Play.** Any other build is refused before anything is changed; update the game first.
 - **A CPU core limit applied from outside the launcher** (Task Manager or another tool, after the game has started) can still crash now and then, because the client counts the cores early. Use the launcher's box.
 

@@ -2,7 +2,7 @@
 
 Answers to the problems Zodiark Launcher users run into most often, with what causes each one and how to fix it. For a one-line list of the most common error messages, see [Troubleshooting](../README.md#troubleshooting) in the README.
 
-The Zodiark Launcher was called Calamity Launcher up to version 1.1.1. This guide describes version 1.2.0 of 24 December 2026, the newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). In 1.1.1 the names below read `CalamityLauncher` instead of `ZodiarkLauncher`; everything else is the same. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
+The Zodiark Launcher was called Calamity Launcher up to version 1.1.1. This guide describes version 1.2.1 of 24 December 2026, the newest version on the [Releases page](https://github.com/forty4ngels/zodiark-launcher/releases/latest). In 1.1.1 the names below read `CalamityLauncher` instead of `ZodiarkLauncher`; everything else is the same. What is marked "since 1.1.1" is not in 1.1.0 or older versions.
 
 > [!NOTE]
 > **In short:** most problems are a game folder the launcher can't find, patch files that are incomplete, a server that is not reachable from your PC, or a PC with many CPU cores. Each has a fix below. None of them damage your game: the launcher checks first and changes nothing when something is wrong.
@@ -45,7 +45,7 @@ A game copied from another PC or unpacked from an archive has no record in Windo
 
 Nothing was changed in your game folder, so it is safe to try again. To check a whole patch set without a game folder, see `--checkpatches` under [Updating the game](../README.md#updating-the-game) in the README.
 
-A size that matches is not yet proof that a file is undamaged: during the update the launcher also checks every file it writes against the checksum stored in the patch. A damaged patch then stops with "... does not match its checksum"; get that file again and press **Update**, and the update continues where it stopped. In versions up to 1.2.0 a damaged file can, in rare cases, harm the game folder first, so run `--checkpatches` before you update ([Known issues](../README.md#known-issues)).
+A size that matches is not yet proof that a file is undamaged, so since 1.2.1 the launcher also reads every needed patch file completely and compares it with the checksums inside it before it changes anything. A damaged one is named with "... does not match its checksum"; get that file again and press **Update**. Versions up to 1.2.0 checked during the update, where a damaged file could, in rare cases, harm the game folder first. If that message ever stopped an update with an older version, install the game again and update it afresh to be sure.
 
 ## The launcher warns about an unencrypted login page
 
@@ -116,7 +116,7 @@ Players don't change anything in the launcher. Their **Server address** stays th
 | What the player sees | Usually blocked |
 |---|---|
 | "Could not reach the login page" | The web login page (port 80) |
-| "The login page answered with an error (HTTP 403)" | Nothing on the way; the web server allows only its own PC. The server's owner must open the login pages to others |
+| "The login page answered with an error (HTTP 403)" | Nothing on the way; the web server probably allows only its own PC. The server's owner must open the login pages to others |
 | The game starts, then says the lobby cannot be reached | The Lobby Server (54994) |
 | Characters are listed, but choosing one does nothing or fails | The World Server (54992), `public_address` (see [error 30002](#error-30002-when-i-choose-a-character)), or, on a Meteor server without that setting, a world address in its `servers` table that the player's PC cannot reach |
 
