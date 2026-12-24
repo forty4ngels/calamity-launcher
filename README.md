@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Zodiark Launcher" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png"><img src="docs/banner-light.png" alt="Zodiark Launcher" width="720"></picture></p>
 
 # Zodiark Launcher
 
@@ -72,7 +72,7 @@ No Visual Studio is needed:
 .\build.bat
 ```
 
-This creates `bin\ZodiarkLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code. The one image kept in the repository is the README banner, `docs/banner.png`, which the launcher also draws: after a change to the colours, icon or wordmark, run `bin\ZodiarkLauncher.exe --makebanner docs\banner.png` and commit the new file.
+This creates `bin\ZodiarkLauncher.exe` and runs its self-test. The build runs the compiler twice: the first pass makes a copy of the launcher that draws the application icon and the installer's pictures (in `obj`), and the second pass builds the launcher with that icon. The icon, like all the launcher's artwork, is drawn in code. The only images kept in the repository are the README's two banners, `docs/banner-light.png` and `docs/banner-dark.png`, which the launcher also draws: after a change to the art, run `bin\ZodiarkLauncher.exe --makebanner docs` and commit the new files. The art itself is in `src/ZodiarkArt.cs`, which the Zodiark Manager uses too.
 
 If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (free; `winget install JRSoftware.InnoSetup`), `build.bat` also builds the installer, `bin\ZodiarkLauncherSetup-<version>.exe`, from `installer\ZodiarkLauncher.iss`. Without Inno Setup the installer step is skipped and the launcher is built as usual.
 
@@ -98,7 +98,7 @@ Settings are saved in `%APPDATA%\ZodiarkLauncher\settings.xml`. The password is 
 
 ### Your own banner image
 
-The banner at the top of the window (night sky, red moon, "Zodiark Launcher" and a 1.0 badge) is original artwork drawn by the launcher. To show an image of your own instead, put a file named `banner.png` next to `ZodiarkLauncher.exe` or in `%APPDATA%\ZodiarkLauncher`. It is fitted inside the banner over the night sky, keeping its proportions; a PNG with a transparent background looks best (about 520 x 140 pixels or larger). Remove the file to get the standard banner back. The launcher never ships or downloads such an image.
+The banner at the top of the window (the name "Zodiark Launcher", and the project's emblem in front of a dark moon) is original artwork drawn by the launcher. To show an image of your own instead, put a file named `banner.png` next to `ZodiarkLauncher.exe` or in `%APPDATA%\ZodiarkLauncher`. It is fitted inside the banner over the dark violet background, keeping its proportions; a PNG with a transparent background looks best (about 520 x 140 pixels or larger). Remove the file to get the standard banner back. The launcher never ships or downloads such an image.
 
 ## Updating the game
 
@@ -174,7 +174,7 @@ This prepares the client exactly as for a real start, confirms the values arrive
 ## Changes
 
 > [!NOTE]
-> **In short:** 1.2.0 gives the launcher its new name, Zodiark Launcher. 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
+> **In short:** 1.2.0 gives the launcher its new name, Zodiark Launcher, and a new look in violet and silver. 1.1.1 keeps the CPU core limit working on very large PCs, finds the game folder by itself, checks patch files before updating, and asks before sending a password over plain HTTP. 1.1.0 brought the dark look and the installer.
 
 ### 1.2.0 (in preparation)
 
@@ -183,7 +183,9 @@ This prepares the client exactly as for a real start, confirms the values arrive
   - The installer upgrades an installed Calamity Launcher in place and removes its shortcuts and program file.
   - On its first start the launcher copies the settings from `%APPDATA%\CalamityLauncher` and never changes or deletes the old folder.
   - Entries below this one keep the old name.
-- Tested (24 December 2026): build and self-test (now 15 checks); an upgrade from 1.1.1 with a desktop shortcut, also while the old launcher was running; the upgraded launcher's self-test; uninstall, which left only the user's own `banner.png`; a new installation; the first start with existing settings; `--checkgame` with the real client; `--checkpatches` with all 52 patches. The installer tests used silent runs of a copy with its own test id. Not yet tested: signing in and playing with 1.2.0, an upgrade through the wizard's pages, an upgrade from 1.1.0, and an installation for all users.
+- **New art, in violet and silver.** The project has an emblem of its own, drawn for it. It is the program's icon, and it stands in front of a dark moon at the top of the window and in the installer, in place of the red moon and the falling star. The buttons, the frame of the box you type in and the progress bar are silver instead of gold, links are violet, and the 1.0 badge is gone. As before, everything is drawn in code and nothing comes from the game.
+- The README banner is now only the emblem and the name, in one version for light pages and one for dark ones. `--makebanner` takes a folder and writes both.
+- Tested (24 December 2026): build and self-test (now 15 checks); an upgrade from 1.1.1 with a desktop shortcut, also while the old launcher was running; the upgraded launcher's self-test; uninstall, which left only the user's own `banner.png`; a new installation; the first start with existing settings; `--checkgame` with the real client; `--checkpatches` with all 52 patches (before the new art; the update code has not changed since). With the new art, the upgrade from 1.1.1, the uninstall and `--checkgame` were run again, and both windows, a `banner.png` of the user's own, all looks of the main button and the installer's first page were checked in pictures. The installer tests used silent runs of a copy with its own test id. Not yet tested: signing in and playing with 1.2.0, an upgrade through the wizard's pages, an upgrade from 1.1.0, and an installation for all users.
 
 ### 1.1.1 (24 December 2026)
 

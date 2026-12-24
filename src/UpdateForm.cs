@@ -19,7 +19,7 @@ namespace ZodiarkLauncher
         private readonly Button zipButton = new Button();
         private readonly ThemedProgressBar progressBar = new ThemedProgressBar();
         private readonly Label statusLabel = new Label();
-        private readonly GoldButton startButton = new GoldButton();
+        private readonly AccentButton startButton = new AccentButton();
         private readonly Button closeButton = new Button();
         private readonly BackgroundWorker worker = new BackgroundWorker();
         private int lastPercent = -1;

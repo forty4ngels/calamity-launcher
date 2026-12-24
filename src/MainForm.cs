@@ -26,7 +26,7 @@ namespace ZodiarkLauncher
         private readonly LinkLabel createLink = new LinkLabel();
         private readonly LinkLabel advancedLink = new LinkLabel();
         private readonly Label statusLabel = new Label();
-        private readonly GoldButton playButton = new GoldButton();
+        private readonly AccentButton playButton = new AccentButton();
         private readonly BackgroundWorker worker = new BackgroundWorker();
         private readonly Control[] advancedControls;
 

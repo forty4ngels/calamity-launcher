@@ -32,8 +32,8 @@ namespace ZodiarkLauncher
 
             if (args.Length >= 2 && args[0] == "--makebanner")
             {
-                // Draws the README banner (docs\banner.png), the one image kept in the repository.
-                Art.WriteReadmeBanner(args[1]);
+                // Draws the README banners (docs\banner-light.png and banner-dark.png), the only images kept in the repository.
+                Art.WriteReadmeBanners(args[1]);
                 return 0;
             }
 
