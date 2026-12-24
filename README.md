@@ -4,7 +4,7 @@
 
 **A small Windows launcher that updates FINAL FANTASY XIV 1.0 to version 1.23b and starts it on a private server.**
 
-Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Server fork · Server Panel
+Part of the FFXIV 1.0 restoration project: **Calamity Launcher** · Meteor Server fork · [Server Panel](https://github.com/forty4ngels/seventh-umbral-manager)
 
 **At a glance**
 
